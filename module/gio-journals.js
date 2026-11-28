@@ -1,3 +1,4 @@
+import { validateEnemies, installPrivateEnemies } from "./gio-catalogues.js";
 // Campaign journal installer. No GM secrets are distributed in this source.
 const playerJournals = [
  {key:"handbook",name:"GIO — Player Handbook",pages:[
@@ -70,5 +71,8 @@ export async function importPrivateGMJournals(){
  if (!file) return;
  const data=JSON.parse(await file.text());
  if(data.format!=="gio-gm-journals-v1") throw Error("Unrecognised GM journal format.");
- return installJournals(data.journals,true);
+ if(data.enemies!==undefined)validateEnemies(data.enemies);
+ const result=await installJournals(data.journals,true);
+ if(data.enemies!==undefined)await installPrivateEnemies(data.enemies);
+ return result;
 }

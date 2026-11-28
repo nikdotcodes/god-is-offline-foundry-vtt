@@ -1,4 +1,5 @@
 import { installPlayerJournals, importPrivateGMJournals } from "./gio-journals.js";
+import { installPlayerCatalogues } from "./gio-catalogues.js";
 import { rollLevelUp } from "./actor/level-up.js";
 
 // Private state lives in a GM-only JournalEntry, not a world setting broadcast to players.
@@ -16,7 +17,7 @@ async function stateDocument(){
 const read=doc=>foundry.utils.deepClone(doc.getFlag(scope(),"managerState"));
 async function save(doc,state){await doc.setFlag(scope(),"managerState",state);}
 async function reveal(entry){
- if(!entry || entry.getFlag(scope(),"managerState")) throw Error("Cannot reveal campaign state.");
+ if(!entry || !entry.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-") || entry.getFlag(scope(),"managerState")) throw Error("Cannot reveal campaign state.");
  if(entry.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:") && !entry.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-")) throw Error("GM reference journals cannot be revealed through this control.");
  const ok=await new Promise(resolve=>new Dialog({title:"Reveal handout",content:"<p>Make "+esc(entry.name)+" and all its pages visible to every player?</p>",buttons:{yes:{label:"Reveal",callback:()=>resolve(true)},no:{label:"Cancel",callback:()=>resolve(false)}},default:"no",close:()=>resolve(false)}).render(true));
  if(!ok)return;
@@ -43,6 +44,7 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
     const action=event.currentTarget.dataset.action;
     const s=read(this.doc);
     if(action==="install")await installPlayerJournals();
+    else if(action==="catalogues")await installPlayerCatalogues();
     else if(action==="import")await importPrivateGMJournals();
     else if(action==="save"){
      s.session=Math.max(1,Math.trunc(Number(html.find('[name="session"]').val())||1));
