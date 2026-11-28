@@ -1,132 +1,26 @@
-import { diceSound, showDice } from "../dice.js";
-import { pluralize } from "../utils.js";
-
-const BATTERED_ROLL_CARD_TEMPLATE =
-  "systems/cy-borg/templates/chat/battered-roll-card.html";
-
-
+// Campaign Critical Trauma; retain the upstream export for existing callers.
+const resolving = new Set();
 export async function rollBattered(actor) {
-  const batteredRoll = await new Roll("1d8").evaluate();
-  await showDice(batteredRoll);
-
-  let outcomeLines = [];
-  let additionalRolls = [];
-  if (batteredRoll.total <= 2) {
-    // unconscious
-    const roundsRoll = await new Roll("1d4").evaluate();
-    const roundsWord = pluralize("CY.Round", "CY.Rounds", roundsRoll.total);
-    const hpRoll = await new Roll("1d4").evaluate();
-    outcomeLines = [
-      game.i18n.format("CY.BatteredUnconscious", {
-        rounds: roundsRoll.total,
-        roundsWord,
-        hp: hpRoll.total,
-      }),
-    ];
-    additionalRolls = [roundsRoll, hpRoll];
-  } else if (batteredRoll.total <= 4) {
-    // maybe cy-rage
-    const rageDR = 10 + actor.cybertechCount();
-    const presenceRoll = await new Roll(`1d20+${actor.system.abilities.presence.value}`).evaluate();
-    if (presenceRoll.total >= rageDR) {
-      // passed presence test, so just unconscious
-      const roundsRoll = await new Roll("1d4").evaluate();
-      const roundsWord = pluralize("CY.Round", "CY.Rounds", roundsRoll.total);
-      const hpRoll = await new Roll("1d4").evaluate();
-      outcomeLines = [
-        game.i18n.localize("CY.CyRageAverted") + ".",
-        game.i18n.format("CY.BatteredUnconscious", {
-          rounds: roundsRoll.total,
-          roundsWord,
-          hp: hpRoll.total,
-        }),
-      ];
-      additionalRolls = [presenceRoll, roundsRoll, hpRoll];  
-    } else {
-      // cy-rage, woooo
-      const hpRoll = await new Roll("1d8").evaluate();
-      outcomeLines = [
-        game.i18n.format("CY.BatteredCyRage", {
-          hp: hpRoll.total,
-        }),
-      ];
-      additionalRolls = [presenceRoll, hpRoll];  
-    }
-  } else if (batteredRoll.total <= 6) {
-    // critical injury
-    const bodyPart = randomBodyPart();
-    const roundsRoll = await new Roll("1d4").evaluate();
-    const roundsWord = pluralize("CY.Round", "CY.Rounds", roundsRoll.total);
-    const hpRoll = await new Roll("1d4").evaluate();
-    outcomeLines = [
-      game.i18n.format("CY.BatteredCriticalInjury", {
-        bodyPart,
-        hp: hpRoll.total,
-        rounds: roundsRoll.total,
-        roundsWord,
-      }),
-    ];
-    additionalRolls = [roundsRoll, hpRoll];
-  } else if (batteredRoll.total == 7) {
-    // hemmorrhage
-    const hoursRoll = await new Roll("1d2").evaluate();
-    const hoursWord = pluralize("CY.Hour", "CY.Hours", hoursRoll.total);
-    const drModifier = game.i18n.localize(hoursRoll.total == 1 ? "CY.BatteredHemorrhageOneHour" : "CY.BatteredHemorrhageTwoHours");
-    outcomeLines = [
-      game.i18n.format("CY.BatteredHemorrhage", {
-        hours: hoursRoll.total,
-        hoursWord,
-        drModifier,
-      }),
-    ];
-    additionalRolls = [hoursRoll];
-  } else {
-    // death
-    outcomeLines = [game.i18n.localize("CY.BatteredDead")];
-  }
-
-  const data = {
-    additionalRolls,
-    batteredRoll,
-    outcomeLines,
-  };
-  const html = await renderTemplate(BATTERED_ROLL_CARD_TEMPLATE, data);
-  ChatMessage.create({
-    content: html,
-    sound: diceSound(),
-    speaker: ChatMessage.getSpeaker({ actor: actor }),
-  });
+  if (!game.user.isGM || !actor.isOwner || actor.type !== "character") return ui.notifications.warn("GM only: Critical Trauma.");
+  if (actor.system.hitPoints.value > 0) return ui.notifications.warn("Critical Trauma requires 0 HP or less.");
+  if (resolving.has(actor.uuid)) return;
+  resolving.add(actor.uuid);
+  try {
+    const fatal = actor.system.hitPoints.value <= -actor.system.hitPoints.max;
+    const state = actor.system.traumaState ?? "none";
+    if (state === "dead" || (!fatal && state !== "none")) return ui.notifications.warn("Trauma already resolved. Use the campaign controls.");
+    const roll = fatal ? null : await new Roll("1d6").evaluate();
+    const result = fatal ? 1 : roll.total;
+    const states = ["", "dead", "dying", "injured", "system-failure", "shock", "none"];
+    const rounds = [2,5].includes(result) ? (await new Roll("1d4").evaluate()).total : 0;
+    const descriptions = ["", "Fatal trauma: death.", "Dying: stabilise within " + rounds + " rounds.", "Unconscious; record a permanent injury.", "Unconscious until medical treatment.", "Incapacitated for " + rounds + " rounds, then 1 HP.", "Second chance: return to 1 HP."];
+    const update = {"system.traumaState":states[result], "system.traumaRounds":rounds};
+    if (result === 6) update["system.hitPoints.value"] = 1;
+    if (result === 3) update["system.injuries"] = [actor.system.injuries, "Permanent injury — GM to describe"].filter(Boolean).join("\n");
+    await actor.update(update);
+    const flavor = "Critical Trauma: " + (fatal ? "Negative maximum HP reached. " : "") + descriptions[result];
+    const speaker = ChatMessage.getSpeaker({actor});
+    if (roll) await roll.toMessage({flavor,speaker});
+    else await ChatMessage.create({content:flavor,speaker});
+  } finally { resolving.delete(actor.uuid); }
 }
-
-function randomBodyPart() {
-  // TODO: localize
-  const bodyParts = [
-    {name: "forehead"},
-    {name: "eye", sided: true},
-    {name: "ear", sided: true},
-    {name: "jaw"},
-    {name: "throat"},
-    {name: "shoulder", sided: true},
-    {name: "upper arm", sided: true},
-    {name: "elbow", sided: true},
-    {name: "lower arm", sided: true},
-    {name: "hand", sided: true},
-    {name: "chest"},
-    {name: "spine"},
-    {name: "abdomen"},
-    {name: "hip", sided: true},
-    {name: "groin"},
-    {name: "thigh", sided: true},
-    {name: "knee", sided: true},
-    {name: "shin", sided: true},
-    {name: "foot", sided: true},
-    {name: "finger/toe"}
-  ];
-  const bodyPart = bodyParts[Math.floor(Math.random() * bodyParts.length)];
-  if (bodyPart.sided) {
-    const side = Math.random() < .5 ? "left" : "right";
-    return `${side} ${bodyPart.name}`
-  } else {
-    return bodyPart.name;
-  }
-};

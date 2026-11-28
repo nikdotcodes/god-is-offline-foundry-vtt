@@ -85,12 +85,42 @@ export class CYCharacterSheet extends CYActorSheet {
       .filter(item => !item.system.cyberdeckId)
       .sort(byName);
     superData.data.system.encumberedClass = this.actor.isEncumbered ? "encumbered": "";
+    superData.gioGM = game.user.isGM && this.actor.isOwner;
+    superData.gioLevel = this.actor.system.level ?? 1;
+    superData.gioCorruption = this.actor.system.corruption ?? 0;
+    superData.gioStage = ["Uninfected","Whisper","Mark","Connection","Intrusion","Vessel","Threshold"][superData.gioCorruption] ?? "Unknown";
+    superData.gioTrauma = this.actor.system.traumaState ?? "none";
     return superData;
   }
 
   /** @override */
   activateListeners(html) {
     super.activateListeners(html);
+    if (game.user.isGM && this.actor.isOwner) html.find(".gio-action").on("click", async event => {
+      event.preventDefault();
+      const a = this.actor;
+      const action = event.currentTarget.dataset.action;
+      const state = a.system.traumaState ?? "none";
+      const hp = a.system.hitPoints;
+      if (action === "corruption-up" || action === "corruption-down") {
+        const n = Number(a.system.corruption ?? 0);
+        return a.update({"system.corruption":Math.max(0,Math.min(6,n+(action === "corruption-up" ? 1 : -1)))});
+      }
+      if (action === "reset-rest") return a.update({"system.shortRestUsed":false});
+      if (action === "stabilise" && state === "dying") return a.update({"system.traumaState":"stable","system.traumaRounds":0,"system.hitPoints.value":0});
+      if (action === "tick" && ["dying","shock"].includes(state)) {
+        const rounds = Math.max(0,Number(a.system.traumaRounds)-1);
+        const update = {"system.traumaRounds":rounds};
+        if (!rounds) {
+          update["system.traumaState"] = state === "dying" ? "dead" : "none";
+          if (state === "shock") update["system.hitPoints.value"] = 1;
+        }
+        return a.update(update);
+      }
+      if (action === "clinical" && !["dead","dying"].includes(state)) return a.update({"system.hitPoints.value":hp.max,"system.traumaState":"none","system.traumaRounds":0});
+      if (action === "clear" && hp.value > 0 && ["stable","injured"].includes(state)) return a.update({"system.traumaState":"none","system.traumaRounds":0});
+      ui.notifications.warn("This action is unavailable in the current Trauma state.");
+    });
     html
       .find(".ability-link")
       .on("click", this._testAbility.bind(this));

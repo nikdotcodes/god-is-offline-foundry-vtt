@@ -1,15 +1,19 @@
 {
   "id": "cy-borg",
-  "title": "CY_BORG",
-  "description": "Foundry VTT system for CY_BORG.",
-  "version": "5.0.0",
+  "title": "GOD_IS_OFFLINE (Development)",
+  "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
+  "version": "0.1.0",
   "authors": [
     {
       "name": "mcglintlock"
     }
   ],
-  "esmodules": ["module/cy-borg.js"],
-  "styles": ["css/cy-borg.css"],
+  "esmodules": [
+    "module/cy-borg.js"
+  ],
+  "styles": [
+    "css/cy-borg.css"
+  ],
   "languages": [
     {
       "lang": "en",
@@ -90,7 +94,5 @@
     "minimum": "14",
     "verified": "13"
   },
-  "url": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt",
-  "manifest": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt/releases/latest/download/system.json",
-  "download": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt/releases/latest/download/system.zip"
+  "url": "https://github.com/nikdotcodes/god-is-offline-foundry-vtt"
 }

@@ -17,7 +17,7 @@
               </div>
             </div>
             <div class="header-button-row">
-              <button type="button" class="sheet-button big-button level-up-button">{{ localize "CY.LevelUp" }}</button>
+              <button type="button" class="sheet-button big-button level-up-button">Milestone</button>
               <button type="button" class="sheet-button big-button reboot-button">{{ localize "CY.Reboot" }}</button>
             </div>                
           </div>
@@ -71,6 +71,7 @@
     </div>
     <div class="tabs-col">
       <nav class="sheet-tabs tabs" data-group="primary">
+        <a class="item" data-tab="gio"><div class="tab-label">GIO</div></a>
         <a class="item" data-tab="dossier">
           <div class="tab-label">{{localize 'CY.Dossier'}}</div>
         </a>
@@ -89,6 +90,24 @@
       </nav>
       
       <div class="sheet-body">
+        <div class="tab" data-group="primary" data-tab="gio">
+          <h2>GOD_IS_OFFLINE</h2>
+          <p>Level {{gioLevel}} / 6</p>
+          <p>Corruption {{gioCorruption}} / 6 — {{gioStage}}</p>
+          <p>Critical Trauma: {{gioTrauma}} ({{data.system.traumaRounds}} rounds)</p>
+          <p>Short rest used: {{#if data.system.shortRestUsed}}Yes{{else}}No{{/if}}</p>
+          {{#if gioGM}}
+          <button type="button" class="gio-action" data-action="corruption-up">+ Corruption</button>
+          <button type="button" class="gio-action" data-action="corruption-down">− Corruption</button>
+          <button type="button" class="gio-action" data-action="reset-rest">Reset short rest after encounter</button>
+          <button type="button" class="gio-action" data-action="stabilise">Confirm successful stabilisation</button>
+          <button type="button" class="gio-action" data-action="tick">Advance trauma round</button>
+          <button type="button" class="gio-action" data-action="clinical">Clinical treatment (GM confirms)</button>
+          <button type="button" class="gio-action" data-action="clear">Confirm recovered from injury/shock</button>
+          {{/if}}
+          <label>Permanent injuries</label>
+          <textarea name="system.injuries" rows="5">{{data.system.injuries}}</textarea>
+        </div>
         {{> systems/cy-borg/templates/actor/dossier-tab.html}}
         {{> systems/cy-borg/templates/actor/combat-tab.html}}
         {{> systems/cy-borg/templates/actor/feats-tab.html}}

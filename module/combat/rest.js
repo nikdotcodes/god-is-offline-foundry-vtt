@@ -3,12 +3,18 @@ import { pluralize } from "../utils.js";
 
 
 export const rollRest = async (actor, restLength, starving) => {
+  if (actor.type === "character" && (actor.system.hitPoints.value <= 0 || !["none", undefined].includes(actor.system.traumaState))) {
+    return ui.notifications.warn("Resolve Critical Trauma before ordinary rest.");
+  }
+  if (!starving && restLength === "short" && actor.system.shortRestUsed) return ui.notifications.warn("Short rest already used. GM resets after an encounter.");
   if (starving) {
     await rollStarvation(actor);      
   } else if (restLength === "short") {
     await rollHealHitPoints(actor, "3");
+    if (actor.type === "character") await actor.update({"system.shortRestUsed":true});
   } else if (restLength === "long") {
     await rollHealHitPoints(actor, "5");
+    if (actor.type === "character") await actor.update({"system.shortRestUsed":false});
     if (actor.system.glitches.value === 0) {
       await rollGlitches(actor);
     }

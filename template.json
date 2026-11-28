@@ -49,7 +49,10 @@
       "nanoFumbleOn": 1,
       "level": 1,
       "corruption": 0,
-      "injuries": ""
+      "injuries": "",
+      "traumaState": "none",
+      "traumaRounds": 0,
+      "shortRestUsed": false
     },
     "npc": {
       "armor": "",
