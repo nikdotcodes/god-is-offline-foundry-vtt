@@ -97,13 +97,17 @@
           <p>Critical Trauma: {{gioTrauma}} ({{data.system.traumaRounds}} rounds)</p>
           <p>Short rest used: {{#if data.system.shortRestUsed}}Yes{{else}}No{{/if}}</p>
           {{#if gioGM}}
-          <button type="button" class="gio-action" data-action="corruption-up">+ Corruption</button>
-          <button type="button" class="gio-action" data-action="corruption-down">− Corruption</button>
-          <button type="button" class="gio-action" data-action="reset-rest">Reset short rest after encounter</button>
-          <button type="button" class="gio-action" data-action="stabilise">Confirm successful stabilisation</button>
-          <button type="button" class="gio-action" data-action="tick">Advance trauma round</button>
-          <button type="button" class="gio-action" data-action="clinical">Clinical treatment (GM confirms)</button>
-          <button type="button" class="gio-action" data-action="clear">Confirm recovered from injury/shock</button>
+          <div class="button-row">
+            <button type="button" class="sheet-button big-button gio-action" data-action="corruption-up">+ Corruption</button>
+            <button type="button" class="sheet-button big-button gio-action" data-action="corruption-down">− Corruption</button>
+          </div>
+          <button type="button" class="sheet-button big-button gio-action" data-action="reset-rest">Reset short rest after encounter</button>
+          <div class="button-row">
+            <button type="button" class="sheet-button big-button gio-action" data-action="stabilise">Confirm successful stabilisation</button>
+            <button type="button" class="sheet-button big-button gio-action" data-action="tick">Advance trauma round</button>
+          </div>
+          <button type="button" class="sheet-button big-button gio-action" data-action="clinical">Clinical treatment (GM confirms)</button>
+          <button type="button" class="sheet-button big-button gio-action" data-action="clear">Confirm recovered from injury/shock</button>
           {{/if}}
           <label>Permanent injuries</label>
           <textarea name="system.injuries" rows="5">{{data.system.injuries}}</textarea>
