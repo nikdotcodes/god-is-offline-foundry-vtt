@@ -344,8 +344,9 @@ async function rollScvmForClass(clazz) {
   const presence = await abilityRoll(clazz.system.presence);
   const toughness = await abilityRoll(clazz.system.toughness);
   const knowledge = await abilityRoll(clazz.system.knowledge);
-  const hitPoints = Math.max(1,
-    await rollTotal(clazz.system.hitPoints) + toughness);
+  // GOD_IS_OFFLINE: maximise the class HP formula before adding Toughness.
+  const hpRoll = await new Roll(clazz.system.hitPoints).evaluate({ maximize: true });
+  const hitPoints = Math.max(5, hpRoll.total + toughness);
   const credits = await rollTotal(clazz.system.credits);
   const debtAmount = await rollTotal("3d6*1000");
   const debtTo = await drawTextFromTableUuid(CY.scvmFactory.debtTable);
