@@ -11,7 +11,7 @@ async function stateDocument(){
  if(!game.user.isGM) throw Error("GM only.");
  let doc=game.journal.find(j=>j.getFlag(scope(),"managerState"));
  if(!doc) doc=await JournalEntry.create({name:"GIO — Private Campaign State",ownership:{default:0},flags:{[scope()]:{managerState:defaults()}}});
- if(Object.values(doc.ownership).some(n=>n>0)) throw Error("Campaign state has non-private ownership. Set all player permissions to None before opening.");
+ if((doc.ownership.default ?? 0) > 0 || Object.entries(doc.ownership).some(([id,level]) => id !== "default" && level > 0 && !game.users.get(id)?.isGM)) throw Error("Campaign state has non-private ownership. Set all player permissions to None before opening.");
  return doc;
 }
 const read=doc=>foundry.utils.deepClone(doc.getFlag(scope(),"managerState"));
