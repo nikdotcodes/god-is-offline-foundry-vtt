@@ -1,3 +1,4 @@
+import { registerGIODataModels } from "./data/gio-models.mjs";
 import { registerJournalImages } from "./gio-journal-layout.js";
 import { registerCampaignManager } from "./gio-manager.js";
 import { CYActor } from "./actor/actor.js";
@@ -32,6 +33,7 @@ Hooks.once("init", async () => {
   registerCampaignManager();
   registerJournalImages();
   registerDocumentClasses();
+  registerGIODataModels();
   registerSheets();
   enrichTextEditors();
   registerHandlebarsHelpers();

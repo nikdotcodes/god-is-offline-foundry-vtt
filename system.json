@@ -2,7 +2,7 @@
   "id": "cy-borg",
   "title": "GOD_IS_OFFLINE (Development)",
   "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "authors": [
     {
       "name": "mcglintlock"
@@ -29,6 +29,72 @@
   "documentTypes": {
     "Combat": {
       "cy": {}
+    },
+    "Actor": {
+      "character": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "description",
+          "special"
+        ]
+      },
+      "vehicle": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    },
+    "Item": {
+      "app": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "armor": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "class": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "cyberdeck": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "equipment": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "feat": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "infestation": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "nanoPower": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "weapon": {
+        "htmlFields": [
+          "description",
+          "special"
+        ]
+      }
     }
   },
   "packFolders": [
