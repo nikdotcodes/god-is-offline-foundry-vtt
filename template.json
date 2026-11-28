@@ -1,6 +1,10 @@
 {
   "Actor": {
-    "types": ["character", "npc", "vehicle"],
+    "types": [
+      "character",
+      "npc",
+      "vehicle"
+    ],
     "templates": {
       "common": {
         "abilities": {
@@ -28,7 +32,9 @@
       }
     },
     "character": {
-      "templates": ["common"],
+      "templates": [
+        "common"
+      ],
       "appFumbleOn": 1,
       "credits": 0,
       "debt": {
@@ -40,7 +46,10 @@
         "max": 0,
         "value": 0
       },
-      "nanoFumbleOn": 1
+      "nanoFumbleOn": 1,
+      "level": 1,
+      "corruption": 0,
+      "injuries": ""
     },
     "npc": {
       "armor": "",
@@ -54,9 +63,11 @@
       "special": ""
     },
     "vehicle": {
-      "templates": ["common"],
+      "templates": [
+        "common"
+      ],
       "ownerId": null
-    }    
+    }
   },
   "Item": {
     "types": [
@@ -86,7 +97,9 @@
       "description": ""
     },
     "armor": {
-      "templates": ["baseEquipment"],
+      "templates": [
+        "baseEquipment"
+      ],
       "cybertech": false,
       "tier": {
         "min": 0,
@@ -115,13 +128,17 @@
       "weaponTable": "1d12"
     },
     "cyberdeck": {
-      "templates": ["baseEquipment"],
-      "createMacro": "",      
+      "templates": [
+        "baseEquipment"
+      ],
+      "createMacro": "",
       "cybertech": false,
       "slotFormula": ""
     },
     "equipment": {
-      "templates": ["baseEquipment"],
+      "templates": [
+        "baseEquipment"
+      ],
       "cybertech": false
     },
     "feat": {
@@ -138,7 +155,9 @@
       "description": ""
     },
     "weapon": {
-      "templates": ["baseEquipment"],
+      "templates": [
+        "baseEquipment"
+      ],
       "autofire": false,
       "critMultiplier": 2,
       "critOn": 20,
