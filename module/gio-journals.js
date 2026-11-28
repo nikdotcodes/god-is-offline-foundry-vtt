@@ -1,3 +1,4 @@
+import { formatPlainParagraphs } from "./gio-journal-layout.js";
 import { validateEnemies, installPrivateEnemies } from "./gio-catalogues.js";
 // Campaign journal installer. No GM secrets are distributed in this source.
 const playerJournals = [
@@ -51,7 +52,7 @@ async function installJournals(journals, privateContent) {
   await JournalEntry.create({
    name:j.name,folder:folder.id,ownership:{default:level},
    flags:{[scope]:{campaignJournalKey:key}},
-   pages:j.pages.map(p=>({name:p.title,type:"text",ownership:{default:CONST.DOCUMENT_OWNERSHIP_LEVELS.INHERIT},text:{format:CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML,content:"<p>"+escapeHtml(p.body).replaceAll("\n","</p><p>")+"</p>"}}))
+   pages:j.pages.map(p=>({name:p.title,type:"text",flags:{[scope]:{journalLayoutVersion:1}},ownership:{default:CONST.DOCUMENT_OWNERSHIP_LEVELS.INHERIT},text:{format:CONST.JOURNAL_ENTRY_PAGE_FORMATS.HTML,content:formatPlainParagraphs("<p>"+escapeHtml(p.body).replaceAll("\n","</p><p>")+"</p>",p.title)??"<p>"+escapeHtml(p.body).replaceAll("\n","</p><p>")+"</p>"}}))
   });
   created++;
  }

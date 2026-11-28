@@ -1,3 +1,4 @@
+import { registerJournalImages } from "./gio-journal-layout.js";
 import { registerCampaignManager } from "./gio-manager.js";
 import { CYActor } from "./actor/actor.js";
 import { CY } from "./config.js";
@@ -29,6 +30,7 @@ Hooks.once("init", async () => {
   window.showPopupAd = showPopupAd;
   registerSystemSettings();
   registerCampaignManager();
+  registerJournalImages();
   registerDocumentClasses();
   registerSheets();
   enrichTextEditors();

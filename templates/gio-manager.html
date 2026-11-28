@@ -7,6 +7,12 @@
     <button type="button" class="sheet-button big-button gio-manager-action" data-action="import">Import private GM JSON</button>
   </div>
   <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="catalogues">Install traits and cyberware</button></div>
+  <div class="button-row">
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="format">Update journal formatting</button>
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="images">Import journal imagery</button>
+  </div>
+  <label>Illustrated journal <select name="illustrated">{{#each illustrated}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
+  <button type="button" class="sheet-button big-button gio-manager-action" data-action="preview-images">Preview journal images</button>
   <h3>Session preparation</h3>
   <label>Session <input type="number" min="1" name="session" value="{{state.session}}"></label>
   <label>GM notes <textarea name="notes" rows="4">{{state.notes}}</textarea></label>

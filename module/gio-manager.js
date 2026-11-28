@@ -1,3 +1,4 @@
+import { updateJournalFormatting, importJournalImages, previewJournalImages } from "./gio-journal-layout.js";
 import { installPlayerJournals, importPrivateGMJournals } from "./gio-journals.js";
 import { installPlayerCatalogues } from "./gio-catalogues.js";
 import { rollLevelUp } from "./actor/level-up.js";
@@ -33,7 +34,8 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
   const s=read(this.doc);
   const actors=game.actors.filter(a=>a.type==="character").map(a=>({id:a.id,name:a.name,level:a.system.level??1,hp:a.system.hitPoints.value,selected:s.crew.includes(a.id)}));
   const handouts=game.journal.filter(j=>j.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-")).map(j=>({id:j.id,name:j.name}));
-  return {state:s,actors,handouts,clocks:s.clocks.map((c,i)=>({...c,index:i,segments:Array.from({length:c.max},(_,n)=>n<c.value?"■":"□").join(" ")}))};
+  const illustrated=game.journal.filter(j=>j.pages.some(p=>p.getFlag(scope(),"journalImage"))).map(j=>({id:j.id,name:j.name}));
+  return {state:s,actors,handouts,illustrated,clocks:s.clocks.map((c,i)=>({...c,index:i,segments:Array.from({length:c.max},(_,n)=>n<c.value?"■":"□").join(" ")}))};
  }
  activateListeners(html){
   super.activateListeners(html);
@@ -46,6 +48,9 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
     if(action==="install")await installPlayerJournals();
     else if(action==="catalogues")await installPlayerCatalogues();
     else if(action==="import")await importPrivateGMJournals();
+    else if(action==="format")await updateJournalFormatting();
+    else if(action==="images")await importJournalImages();
+    else if(action==="preview-images")await previewJournalImages(game.journal.get(html.find('[name="illustrated"]').val()));
     else if(action==="save"){
      s.session=Math.max(1,Math.trunc(Number(html.find('[name="session"]').val())||1));
      s.notes=String(html.find('[name="notes"]').val()??"");
