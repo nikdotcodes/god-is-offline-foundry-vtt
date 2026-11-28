@@ -6,9 +6,9 @@ export const rollRest = async (actor, restLength, starving) => {
   if (starving) {
     await rollStarvation(actor);      
   } else if (restLength === "short") {
-    await rollHealHitPoints(actor, "d4");
+    await rollHealHitPoints(actor, "3");
   } else if (restLength === "long") {
-    await rollHealHitPoints(actor, "d6");
+    await rollHealHitPoints(actor, "5");
     if (actor.system.glitches.value === 0) {
       await rollGlitches(actor);
     }
