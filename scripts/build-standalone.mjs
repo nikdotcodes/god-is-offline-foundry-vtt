@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { compilePack, extractPack } from "@foundryvtt/foundryvtt-cli";
+import { ClassicLevel } from "classic-level";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "dist", "god-is-offline");
@@ -48,7 +49,7 @@ try {
   const next = rewriteValue(manifest);
   next.id = newId;
   next.title = "GOD_IS_OFFLINE (Development)";
-  next.version = "0.1.1";
+  next.version = "0.1.2";
   next.url = "https://github.com/nikdotcodes/god-is-offline-foundry-vtt";
   delete next.manifest;
   delete next.download;
@@ -61,6 +62,20 @@ try {
     const rebuilt = path.join(temp,"rebuilt",pack.name);
     await fs.mkdir(unpacked,{recursive:true});
     await fs.mkdir(path.dirname(rebuilt),{recursive:true});
+    console.log("Checking pack:", pack.name);
+    const current = (await fs.readFile(path.join(packPath,"CURRENT"),"utf8")).trim();
+    if (!/^MANIFEST-\d+$/.test(current)) throw Error("Invalid CURRENT for "+pack.name);
+    try {
+      await fs.access(path.join(packPath,current));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      console.warn("Missing "+current+" in "+pack.name+"; attempting recovery on staged copy only.");
+      await ClassicLevel.repair(packPath);
+    }
+    const db = new ClassicLevel(packPath,{createIfMissing:false});
+    try { await db.open(); } catch(error) {
+      throw new Error("Cannot open "+pack.name+": "+error.message,{cause:error});
+    } finally { await db.close(); }
     await extractPack(packPath,unpacked,{log:true,documentType:pack.type});
     const files = (await walk(unpacked)).filter(f=>f.endsWith(".json"));
     if (!files.length) throw Error("Empty extracted pack: "+pack.name);
