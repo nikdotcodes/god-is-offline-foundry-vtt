@@ -1,142 +1,48 @@
-import { CY } from "../config.js";
-
-const LEVEL_UP_ROLL_CARD_TEMPLATE =
-  "systems/cy-borg/templates/chat/level-up-roll-card.html";
-
+// GOD_IS_OFFLINE milestone advancement. The GM authorises each milestone.
 export async function rollLevelUp(actor) {
-  const oldHp = actor.system.hitPoints.max;
-  const newHp = await betterHp(oldHp);
-  const oldStr = actor.system.abilities.strength.value;
-  const newStr = await betterAbility(oldStr);
-  const oldAgi = actor.system.abilities.agility.value;
-  const newAgi = await betterAbility(oldAgi);
-  const oldPre = actor.system.abilities.presence.value;
-  const newPre = await betterAbility(oldPre);
-  const oldTou = actor.system.abilities.toughness.value;
-  const newTou = await betterAbility(oldTou);
-  const oldKno = actor.system.abilities.knowledge.value;
-  const newKno = await betterAbility(oldKno);
-  let newCredits = actor.system.credits;
-
-  const hpOutcome = abilityOutcome(
-    game.i18n.localize("CY.HitPoints"),
-    oldHp,
-    newHp
-  );
-  const strOutcome = abilityOutcome(
-    game.i18n.localize("CY.Strength"),
-    oldStr,
-    newStr
-  );
-  const agiOutcome = abilityOutcome(
-    game.i18n.localize("CY.Agility"),
-    oldAgi,
-    newAgi
-  );
-  const preOutcome = abilityOutcome(
-    game.i18n.localize("CY.Presence"),
-    oldPre,
-    newPre
-  );
-  const touOutcome = abilityOutcome(
-    game.i18n.localize("CY.Toughness"),
-    oldTou,
-    newTou
-  );
-  const knoOutcome = abilityOutcome(
-    game.i18n.localize("CY.Knowledge"),
-    oldKno,
-    newKno
-  );  
-
-  // In the lining of your jacket, you find...
-  let jacketOutcome = null;
-  let rollTableName = null;
-  const jacketRoll = await new Roll("1d6").evaluate();
-  if (jacketRoll.total < 4) {
-    jacketOutcome = game.i18n.localize("CY.LevelUpJacketNothing");
-  } else if (jacketRoll.total === 4) {
-    const creditsRoll = await new Roll("3d6*10").evaluate();
-    jacketOutcome = game.i18n.format("CY.LevelUpJacketCredChip", {credits: creditsRoll.total});
-    newCredits += creditsRoll.total;
-  } else if (jacketRoll.total === 5) {
-    jacketOutcome = game.i18n.localize("CY.LevelUpJacketMagAndBooster");
-    rollTableName = "Booster Mods";
-  } else {
-    if (Math.random() < .20) {
-      jacketOutcome = game.i18n.localize("CY.LevelUpJacketPebbleInfect");
-      rollTableName = "Nano Powers";  
-    } else {
-      jacketOutcome = game.i18n.localize("CY.LevelUpJacketPebbleNothing");
-    }
+  if (!game.user.isGM || !actor.isOwner || actor.type !== "character") {
+    return ui.notifications.warn("Only the GM can advance a character.");
   }
-
-  // show a single chat message for everything
-  const data = {
-    agiOutcome,
-    hpOutcome,
-    jacketOutcome,
-    preOutcome,
-    strOutcome,
-    touOutcome,
-    knoOutcome,
+  const level = Number(actor.system.level ?? 1);
+  if (!Number.isInteger(level) || level < 1 || level >= 6) {
+    return ui.notifications.warn("Character level must be 1–5 to advance.");
+  }
+  if (actor.system.hitPoints.value <= 0) {
+    return ui.notifications.warn("Resolve Critical Trauma before advancing.");
+  }
+  const next = level + 1;
+  const abilities = ["agility", "knowledge", "presence", "strength", "toughness"];
+  const eligible = abilities.filter(a => actor.system.abilities[a].value < 4);
+  const improve = next % 2 === 0 && eligible.length > 0;
+  const choice = await new Promise(resolve => {
+    new Dialog({
+      title: "Milestone — Level " + next,
+      content: improve
+        ? '<p>Choose an ability to improve by +1.</p><select name="ability">' +
+          eligible.map(a => '<option value="' + a + '">' + a + '</option>').join("") + "</select>"
+        : "<p>Gain 1d4 maximum HP." + (next % 2 ? " Choose a permanent trait separately." : " All abilities have reached their advancement cap.") + "</p>",
+      buttons: {
+        cancel: { label: "Cancel", callback: () => resolve(null) },
+        advance: { label: "Advance", callback: html => resolve(improve ? html.find('[name="ability"]').val() : "") }
+      },
+      default: "cancel",
+      close: () => resolve(null)
+    }).render(true);
+  });
+  if (choice === null || Number(actor.system.level ?? 1) !== level) return;
+  if (improve && (!eligible.includes(choice) || actor.system.abilities[choice].value >= 4)) return;
+  const roll = await new Roll("1d4").evaluate();
+  const gain = roll.total + (choice === "toughness" ? 1 : 0);
+  const update = {
+    "system.level": next,
+    "system.hitPoints.max": actor.system.hitPoints.max + gain,
+    "system.hitPoints.value": Math.min(actor.system.hitPoints.max + gain, actor.system.hitPoints.value + gain)
   };
-  const html = await renderTemplate(LEVEL_UP_ROLL_CARD_TEMPLATE, data);
-  ChatMessage.create({
-    content: html,
-    sound: CONFIG.sounds.dice, // make a single dice sound
-    speaker: ChatMessage.getSpeaker({ actor: actor }),
+  if (improve) update["system.abilities." + choice + ".value"] = actor.system.abilities[choice].value + 1;
+  await actor.update(update);
+  await roll.toMessage({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    flavor: "Level " + next + " — +" + gain + " HP" + (improve ? ", +1 " + choice : "") +
+      (next % 2 ? ". Choose a new permanent trait (no duplicates)." : "")
   });
-
-  if (rollTableName) {
-    // roll a scroll
-    const pack = game.packs.get(CY.packs.tables);
-    const content = await pack.getDocuments();
-    const table = content.find((i) => i.name === rollTableName);
-    await table.draw();
-  }
-
-  // set new stats on the actor
-  await actor.update({
-    ["system.abilities.strength.value"]: newStr,
-    ["system.abilities.agility.value"]: newAgi,
-    ["system.abilities.presence.value"]: newPre,
-    ["system.abilities.toughness.value"]: newTou,
-    ["system.abilities.knowledge.value"]: newKno,
-    ["system.hitPoints.max"]: newHp,
-    ["system.credits"]: newCredits,
-  });
-}
-
-async function betterHp(oldHp) {
-  const hpRoll = await new Roll("6d10").evaluate();
-  if (hpRoll.total >= oldHp) {
-    // success, increase HP
-    const howMuchRoll = await new Roll("1d6").evaluate();
-    return oldHp + howMuchRoll.total;
-  } else {
-    // no soup for you
-    return oldHp;
-  }
-}
-
-async function betterAbility(oldVal) {
-  const roll = await new Roll("1d6").evaluate();
-  if (roll.total === 1 || roll.total < oldVal) {
-    // decrease, to a minimum of -3
-    return Math.max(-3, oldVal - 1);
-  } else {
-    // increase, to a max of +6
-    return Math.min(6, oldVal + 1);
-  }
-}
-
-function abilityOutcome(abilityName, oldVal, newVal) {
-  if (newVal < oldVal) {
-    return `Lose ${oldVal - newVal} ${abilityName}`;
-  } else if (newVal > oldVal) {
-    return `Gain ${newVal - oldVal} ${abilityName}`;
-  } else {
-    return `${abilityName} unchanged`;
-  }
 }
