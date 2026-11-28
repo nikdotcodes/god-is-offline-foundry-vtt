@@ -1,0 +1,35 @@
+<div class="gio-manager-content">
+  <h2>GOD_IS_OFFLINE // GM CONTROL</h2>
+  <p>Private campaign state. Save edits before using other controls.</p>
+  <h3>Resources</h3>
+  <div class="button-row">
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="install">Install player journals</button>
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="import">Import private GM JSON</button>
+  </div>
+  <h3>Session preparation</h3>
+  <label>Session <input type="number" min="1" name="session" value="{{state.session}}"></label>
+  <label>GM notes <textarea name="notes" rows="4">{{state.notes}}</textarea></label>
+  <h3>Faction clocks</h3>
+  {{#each clocks}}
+  <div class="button-row">
+    <input type="text" name="clock-{{index}}" value="{{name}}" aria-label="Clock name">
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="clock" data-index="{{index}}" data-delta="-1">−</button>
+    <span>{{segments}} {{value}}/{{max}}</span>
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="clock" data-index="{{index}}" data-delta="1">+</button>
+  </div>
+  {{/each}}
+  <h3>Party progression</h3>
+  {{#each actors}}
+  <div><label><input type="checkbox" name="crew" value="{{id}}" {{#if selected}}checked{{/if}}> {{name}} — Level {{level}}, {{hp}} HP</label></div>
+  {{/each}}
+  <div class="button-row">
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="save">Save campaign edits</button>
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="advance">Advance saved crew</button>
+  </div>
+  <h3>Handouts</h3>
+  <select name="handout">{{#each handouts}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
+  <div class="button-row">
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="open">Preview handout</button>
+    <button type="button" class="sheet-button big-button gio-manager-action" data-action="reveal">Reveal to all players</button>
+  </div>
+</div>

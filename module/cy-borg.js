@@ -1,3 +1,4 @@
+import { registerCampaignManager } from "./gio-manager.js";
 import { CYActor } from "./actor/actor.js";
 import { CY } from "./config.js";
 import { CYCharacterSheet } from "./actor/character-sheet.js";
@@ -27,6 +28,7 @@ Hooks.once("init", async () => {
   window.showChatAd = showChatAd;
   window.showPopupAd = showPopupAd;
   registerSystemSettings();
+  registerCampaignManager();
   registerDocumentClasses();
   registerSheets();
   enrichTextEditors();
