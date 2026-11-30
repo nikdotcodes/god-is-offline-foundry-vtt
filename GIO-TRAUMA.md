@@ -1,0 +1,2 @@
+# v0.4.0 development alpha
+Optional world settings enable automatic Trauma resolution on HP changes and countdown on combat rounds. Defaults off. GM must be active; verify synthetic token updates, multi-GM ownership, round rewind and encounter resets before enabling. Existing manual overrides retained; do not manually tick while automatic round countdown is on. Stabilisation uses GM-confirmed supplies and DR12 Knowledge. Campaign tracking fields are private notes, not published contract documents. Existing state is merged with defaults. No secret campaign content is bundled.

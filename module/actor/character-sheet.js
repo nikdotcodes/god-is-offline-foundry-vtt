@@ -1,3 +1,4 @@
+import { stabiliseTest } from "../gio-trauma-controls.js";
 import { implantRows,installImplant,removeImplant,contextualTest,medicalHeal,catchUp } from "../gio-operations.js";
 import { traitRows, selectTrait, manualUse, resetTraits, slots, ownedTraits } from "../gio-traits.js";
 import { nopeShowAd } from "../corpcomm/ad-bot.js";
@@ -102,7 +103,7 @@ export class CYCharacterSheet extends CYActorSheet {
   /** @override */
   activateListeners(html) {
     super.activateListeners(html);
-    if(this.actor.isOwner)html.find(".gio-operation").on("click",async e=>{e.preventDefault();const k=e.currentTarget.dataset.action,key=e.currentTarget.dataset.key;try{if(k==="install")await installImplant(this.actor,key);else if(k==="remove")await removeImplant(this.actor,key);else if(k==="test")await contextualTest(this.actor);else if(k==="medical")await medicalHeal(this.actor);else if(k==="catch-up")await catchUp(this.actor);}catch(err){ui.notifications.error(err.message);}});
+    if(this.actor.isOwner)html.find(".gio-operation").on("click",async e=>{e.preventDefault();const k=e.currentTarget.dataset.action,key=e.currentTarget.dataset.key;try{if(k==="install")await installImplant(this.actor,key);else if(k==="remove")await removeImplant(this.actor,key);else if(k==="test")await contextualTest(this.actor);else if(k==="medical")await medicalHeal(this.actor);else if(k==="stabilise-test")await stabiliseTest(this.actor);else if(k==="catch-up")await catchUp(this.actor);}catch(err){ui.notifications.error(err.message);}});
     if(this.actor.isOwner) html.find(".gio-trait-action").on("click",async e=>{e.preventDefault();const k=e.currentTarget.dataset.action;try{if(k==="choose")await selectTrait(this.actor);else if(k==="reset-combat")await resetTraits(this.actor,"combat");else if(k==="reset-session")await resetTraits(this.actor,"session");else await manualUse(this.actor,k);}catch(err){ui.notifications.error(err.message);}});
     if (game.user.isGM && this.actor.isOwner) html.find(".gio-action").on("click", async event => {
       event.preventDefault();

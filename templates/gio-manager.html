@@ -35,6 +35,14 @@
   </div>
   <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-traits-combat">Reset crew combat traits</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-traits-session">Reset crew session traits</button></div>
   <button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-implants-mission">Reset crew mission implants</button>
+  <h3>Campaign tracking // private</h3>
+  <label>Crew reputation (-2 to +2) <input type="number" min="-2" max="2" name="reputation" value="{{state.reputation}}"></label>
+  <label>Contract board drafts <textarea name="contracts" rows="4">{{state.contracts}}</textarea></label>
+  <label>Objectives and discoveries <textarea name="objectives" rows="4">{{state.objectives}}</textarea></label>
+  <label>Timeline / session log <textarea name="timeline" rows="5">{{state.timeline}}</textarea></label>
+  <label>NPC relationships <textarea name="relationships" rows="4">{{state.relationships}}</textarea></label>
+  <label>Downtime activities <textarea name="downtime" rows="4">{{state.downtime}}</textarea></label>
+  <button type="button" class="sheet-button big-button gio-manager-action" data-action="save">Save campaign tracking</button>
   <h3>Handouts</h3>
   <select name="handout">{{#each handouts}}<option value="{{id}}">{{name}}</option>{{/each}}</select>
   <div class="button-row">

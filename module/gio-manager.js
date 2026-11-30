@@ -17,7 +17,7 @@ async function stateDocument(){
  if((doc.ownership.default ?? 0) > 0 || Object.entries(doc.ownership).some(([id,level]) => id !== "default" && level > 0 && !game.users.get(id)?.isGM)) throw Error("Campaign state has non-private ownership. Set all player permissions to None before opening.");
  return doc;
 }
-const read=doc=>foundry.utils.deepClone(doc.getFlag(scope(),"managerState"));
+const read=doc=>({...{reputation:0,contracts:"",timeline:"",relationships:"",downtime:"",objectives:""},...foundry.utils.deepClone(doc.getFlag(scope(),"managerState"))});
 async function save(doc,state){await doc.setFlag(scope(),"managerState",state);}
 async function reveal(entry){
  if(!entry || !entry.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-") || entry.getFlag(scope(),"managerState")) throw Error("Cannot reveal campaign state.");
@@ -58,6 +58,8 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
      s.notes=String(html.find('[name="notes"]').val()??"");
      s.crew=html.find('[name="crew"]:checked').map((i,e)=>e.value).get();
      s.clocks.forEach((c,i)=>{c.name=String(html.find('[name="clock-'+i+'"]').val()??c.name).trim()||c.name;});
+     s.reputation=Math.max(-2,Math.min(2,Math.trunc(Number(html.find('[name="reputation"]').val())||0)));
+     for(const field of ["contracts","timeline","relationships","downtime","objectives"])s[field]=String(html.find('[name="'+field+'"]').val()??s[field]);
      await save(this.doc,s);ui.notifications.info("Campaign state saved.");
     }else if(action==="clock"){
      const i=Number(event.currentTarget.dataset.index),delta=Number(event.currentTarget.dataset.delta);

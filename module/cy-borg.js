@@ -1,3 +1,4 @@
+import { registerTraumaControls } from "./gio-trauma-controls.js";
 import { registerGIOOperations } from "./gio-operations.js";
 import { registerGIODataModels } from "./data/gio-models.mjs";
 import { registerJournalImages } from "./gio-journal-layout.js";
@@ -33,6 +34,7 @@ Hooks.once("init", async () => {
   registerSystemSettings();
   registerCampaignManager();
   registerGIOOperations();
+  registerTraumaControls();
   registerJournalImages();
   registerDocumentClasses();
   registerGIODataModels();
