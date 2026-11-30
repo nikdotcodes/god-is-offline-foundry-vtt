@@ -1,3 +1,4 @@
+import { importScenes } from "./gio-scenes.js";
 import { trackingDefaults,trackingAction } from "./gio-campaign-tracking.js";
 import { restrictedReset } from "./gio-corruption.js";
 import { resetImplants } from "./gio-operations.js";
@@ -52,6 +53,7 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
     if(action==="install")await installPlayerJournals();
     else if(action==="catalogues")await installPlayerCatalogues();
     else if(action==="import")await importPrivateGMJournals();
+    else if(action==="import-scenes")await importScenes();
     else if(action==="format")await updateJournalFormatting();
     else if(action==="images")await importJournalImages();
     else if(action==="preview-images")await previewJournalImages(game.journal.get(html.find('[name="illustrated"]').val()));
