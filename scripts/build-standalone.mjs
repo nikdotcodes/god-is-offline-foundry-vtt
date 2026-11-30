@@ -15,7 +15,7 @@ if (manifest.id !== oldId && manifest.id !== newId) throw new Error("Unexpected 
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "gio-build-"));
 const stage = path.join(temp, newId);
 await fs.mkdir(stage);
-const parts = ["CHANGELOG.md", "LICENSE.CB3PL", "LICENSE.MIT", "README.md", "system.json", "assets", "css", "lang", "module", "packs", "templates"];
+const parts = ["CHANGELOG.md", "LICENSE.CB3PL", "LICENSE.MIT", "README.md", "GIO-RELEASE.md", "system.json", "assets", "css", "lang", "module", "packs", "templates"];
 function rewriteText(text) {
   // Preserve actual upstream filenames, but change all namespaces and asset roots.
   return text.replace(/cy-borg(?!\.(?:js|css|scss)(?:\b|\.map))/g, newId);
@@ -48,7 +48,7 @@ try {
   }
   const next = rewriteValue(manifest);
   next.id = newId;
-  next.title = "GOD_IS_OFFLINE (Development)";
+  next.title = manifest.title;
   next.version = manifest.version;
   next.url = "https://github.com/nikdotcodes/god-is-offline-foundry-vtt";
   delete next.manifest;

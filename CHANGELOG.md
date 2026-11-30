@@ -1,3 +1,16 @@
+# GOD_IS_OFFLINE 1.0.0-rc.1
+
+- Campaign milestones, traits, implants, Corruption and Trauma.
+- Dedicated character tabs and private campaign manager, contracts, objectives and session archive.
+- Private scene and journal import, opt-in ambience and fictional broadcasts.
+- Rule and schema regression tests. Live acceptance pending.
+
+## Earlier campaign milestones
+
+0.2.0: tested traits. 0.3.0: conventional implants. 0.4.0–0.4.1: trauma and restricted implants. 0.5.0: sheet. 0.6.0: manager. 0.7.0: scenes. 0.8.0: immersion. 0.9.0: audit.
+
+## Inherited upstream changelog
+
 # 5.0.0
 
 - Foundry v14 compatibility.

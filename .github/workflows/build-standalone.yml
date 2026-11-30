@@ -1,4 +1,4 @@
-name: Build standalone GOD_IS_OFFLINE alpha
+name: Build standalone GOD_IS_OFFLINE release candidate
 on:
   push:
     branches: [develop]
@@ -24,6 +24,6 @@ jobs:
       - name: Upload test installation
         uses: actions/upload-artifact@v4
         with:
-          name: god-is-offline-alpha
+          name: god-is-offline-1.0.0-rc.1
           path: dist/
           if-no-files-found: error
