@@ -1,3 +1,4 @@
+import { registerGIOOperations } from "./gio-operations.js";
 import { registerGIODataModels } from "./data/gio-models.mjs";
 import { registerJournalImages } from "./gio-journal-layout.js";
 import { registerCampaignManager } from "./gio-manager.js";
@@ -31,6 +32,7 @@ Hooks.once("init", async () => {
   window.showPopupAd = showPopupAd;
   registerSystemSettings();
   registerCampaignManager();
+  registerGIOOperations();
   registerJournalImages();
   registerDocumentClasses();
   registerGIODataModels();

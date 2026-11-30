@@ -1,3 +1,4 @@
+import { hasTrait } from "../gio-traits.js";
 import { CY } from "../config.js";
 import { pluralize } from "../utils.js";
 
@@ -62,7 +63,8 @@ const rollGlitches = async (actor) => {
     flavor: game.i18n.localize("CY.Glitches"),
     speaker: ChatMessage.getSpeaker({ actor }),
   })
-  await actor.update({ ["system.glitches"]: { max: roll.total, value: roll.total } });
+  const total=roll.total+(hasTrait(actor,"glitch-magnet")?1:0);
+  await actor.update({ ["system.glitches"]: { max: total, value: total } });
 };
 
 const resetFumbles = async (actor) => {

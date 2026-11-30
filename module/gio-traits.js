@@ -13,14 +13,14 @@ const uses=a=>a.getFlag(scope(),"traitUses")??{};
 export const available=(a,k)=>hasTrait(a,k)&&!!limits[k]&&!uses(a)[k];
 const busy=new Set();
 const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-function choose(title,content,read){return new Promise(resolve=>new Dialog({title,content,buttons:{yes:{label:"Confirm",callback:h=>resolve(read(h))},no:{label:"Cancel",callback:()=>resolve(null)}},default:"no",close:()=>resolve(null)}).render(true));}
+function choose(title,content,read,width=420){return new Promise(resolve=>new Dialog({title,content,buttons:{yes:{label:"Confirm",callback:h=>resolve(read(h))},no:{label:"Cancel",callback:()=>resolve(null)}},default:"no",close:()=>resolve(null)},{width,resizable:true}).render(true));}
 export async function selectTrait(a){
  if(!game.user.isGM||!a.isOwner||a.type!=="character"||busy.has(a.uuid))return;
  busy.add(a.uuid);
  try{
   if(ownedTraits(a).length>=slots(a.system.level))return ui.notifications.warn("No unfilled milestone trait slots.");
   const options=traits.filter(([n])=>!hasTrait(a,slug(n)));
-  const key=await choose("Choose milestone trait","<select name='trait'>"+options.map(([n,d])=>"<option value='"+slug(n)+"'>"+esc(n)+" — "+esc(d)+"</option>").join("")+"</select>",h=>h.find("[name=trait]").val());
+  const key=await choose("Choose milestone trait","<div style='max-height:60vh;overflow:auto'>"+["Combat","Cybertech","Occult","Survival"].map((group,i)=>"<h3>"+group+"</h3>"+traits.slice(i*4,i*4+4).map(([n,d])=>"<label style='display:flex;gap:8px;align-items:start;margin:10px 0'><input type='radio' name='trait' value='"+slug(n)+"' "+(hasTrait(a,slug(n))?"disabled":"")+"><span><strong>"+esc(n)+"</strong>"+(hasTrait(a,slug(n))?" (acquired)":"")+"<br>"+esc(d)+"</span></label>").join("")).join("")+"</div>",h=>h.find("[name=trait]:checked").val(),620);
   if(!key)return;
   const row=options.find(([n])=>slug(n)===key);
   if(!row)return;

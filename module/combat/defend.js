@@ -1,3 +1,4 @@
+import { hasImplant,offerImplant } from "../gio-operations.js";
 import { offer } from "../gio-traits.js";
 import { addShowDicePromise, diceSound, showDice } from "../dice.js";
 import { rollInfestationTriggers } from "../actor/infestations.js";
@@ -15,10 +16,11 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
   const defendFormula = d20Formula(agility);
 
   // roll 1: defend
-  const defendRoll = new Roll(defendFormula);
+  let defendRoll = new Roll(defendFormula);
   await defendRoll.evaluate();
   await showDice(defendRoll);
 
+  if(defendRoll.terms[0].results[0].result!==20&&defendRoll.total<defendDR&&await offerImplant(actor,"reflex-accelerator","Reroll this failed defence?")){await defendRoll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Defence — discarded"});defendRoll=await new Roll(defendFormula).evaluate();await showDice(defendRoll);}
   const d20Result = defendRoll.terms[0].results[0].result;
   const isFumble = d20Result === 1;
   const isCrit = d20Result === 20;
@@ -63,6 +65,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
         CONFIG.CY.armorTiers[armor.system.tier.value].damageReductionDie;
       items.push(armor);
     }
+    if(!damageReductionDie&&hasImplant(actor,"subdermal-plating"))damageReductionDie="1d2";
     if (damageReductionDie) {
       armorRoll = new Roll("@die", { die: damageReductionDie });
       await armorRoll.evaluate();

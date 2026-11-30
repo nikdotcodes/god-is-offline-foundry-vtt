@@ -1,3 +1,4 @@
+import { offerImplant } from "../gio-operations.js";
 import { offer } from "../gio-traits.js";
 // Campaign Critical Trauma; retain the upstream export for existing callers.
 const resolving = new Set();
@@ -11,7 +12,7 @@ export async function rollBattered(actor) {
     const state = actor.system.traumaState ?? "none";
     if (state === "dead" || (!fatal && state !== "none")) return ui.notifications.warn("Trauma already resolved. Use the campaign controls.");
     let roll = fatal ? null : await new Roll("1d6").evaluate();
-    if(roll&&await offer(actor,"death-defiant","Critical Trauma result: "+roll.total+". Reroll and accept the second result?")){await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Critical Trauma — discarded first result"});roll=await new Roll("1d6").evaluate();}
+    if(roll&&(await offer(actor,"death-defiant","Critical Trauma result: "+roll.total+". Reroll and accept the second result?")||await offerImplant(actor,"emergency-cardiopump","Critical Trauma result: "+roll.total+". Reroll and accept the second result?"))){await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Critical Trauma — discarded first result"});roll=await new Roll("1d6").evaluate();}
     const result = fatal ? 1 : roll.total;
     const states = ["", "dead", "dying", "injured", "system-failure", "shock", "none"];
     const rounds = [2,5].includes(result) ? (await new Roll("1d4").evaluate()).total : 0;

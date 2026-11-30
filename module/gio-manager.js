@@ -1,3 +1,4 @@
+import { resetImplants } from "./gio-operations.js";
 import { resetTraits } from "./gio-traits.js";
 import { updateJournalFormatting, importJournalImages, previewJournalImages } from "./gio-journal-layout.js";
 import { installPlayerJournals, importPrivateGMJournals } from "./gio-journals.js";
@@ -62,8 +63,8 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
      const i=Number(event.currentTarget.dataset.index),delta=Number(event.currentTarget.dataset.delta);
      if(!s.clocks[i]||![-1,1].includes(delta))return;
      s.clocks[i].value=Math.max(0,Math.min(s.clocks[i].max,s.clocks[i].value+delta));await save(this.doc,s);
-    }else if(action==="reset-traits-session"||action==="reset-traits-combat"){
-     for(const id of s.crew){const a=game.actors.get(id);if(a?.type==="character")await resetTraits(a,action.endsWith("session")?"session":"combat");}
+    }else if(action==="reset-traits-session"||action==="reset-traits-combat"||action==="reset-implants-mission"){
+     for(const id of s.crew){const a=game.actors.get(id);if(a?.type==="character"){const period=action.split("-").at(-1);await resetTraits(a,period);await resetImplants(a,period);}}
      ui.notifications.info("Saved crew trait uses reset.");
     }else if(action==="advance"){
      const crew=s.crew.map(id=>game.actors.get(id)).filter(a=>a?.type==="character");
