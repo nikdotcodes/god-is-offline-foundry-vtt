@@ -17,7 +17,7 @@
   </details><h3>Session preparation</h3>
   <p>Session {{state.session}} — {{#if state.sessionActive}}ACTIVE{{else}}PREPARATION{{/if}}</p>
   <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="session-start">Start session</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="session-end">Close session and debrief</button></div>
-  <label>Session <input type="number" min="1" name="session" value="{{state.session}}"></label>
+  <label class="gio-compact-number"><span>Session number</span><input type="number" min="1" step="1" name="session" value="{{state.session}}"></label>
   <label>GM notes <textarea name="notes" rows="4">{{state.notes}}</textarea></label>
   <h3>Faction clocks</h3>
   {{#each clocks}}
@@ -54,7 +54,7 @@
   <button type="button" class="sheet-button big-button gio-manager-action" data-action="task-edit">New objective</button>
   <details><summary>Session archive</summary>{{#each state.sessionLog}}<article><strong>Session {{session}} — {{event}}</strong><p>{{summary}}</p></article>{{else}}<p>No session entries.</p>{{/each}}</details>
   <h3>Campaign tracking // private</h3>
-  <label>Crew reputation (-2 to +2) <input type="number" min="-2" max="2" name="reputation" value="{{state.reputation}}"></label>
+  <label class="gio-compact-number"><span>Crew reputation (−2 to +2)</span><input type="number" min="-2" max="2" step="1" name="reputation" value="{{state.reputation}}"></label>
   <label>Contract board drafts <textarea name="contracts" rows="4">{{state.contracts}}</textarea></label>
   <label>Objectives and discoveries <textarea name="objectives" rows="4">{{state.objectives}}</textarea></label>
   <label>Timeline / session log <textarea name="timeline" rows="5">{{state.timeline}}</textarea></label>

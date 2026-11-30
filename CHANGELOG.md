@@ -1,3 +1,8 @@
+# GOD_IS_OFFLINE 1.0.0-rc.2
+
+- Compact Session number and Crew reputation numeric fields in Campaign Manager.
+- No game data or rules changes.
+
 # GOD_IS_OFFLINE 1.0.0-rc.1
 
 - Campaign milestones, traits, implants, Corruption and Trauma.
