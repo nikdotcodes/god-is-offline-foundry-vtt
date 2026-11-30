@@ -1,3 +1,4 @@
+import { sendBroadcast } from "./gio-immersion.js";
 import { importScenes } from "./gio-scenes.js";
 import { trackingDefaults,trackingAction } from "./gio-campaign-tracking.js";
 import { restrictedReset } from "./gio-corruption.js";
@@ -50,7 +51,8 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
    try{
     const action=event.currentTarget.dataset.action;
     const s=read(this.doc);
-    if(action==="install")await installPlayerJournals();
+    if(action==="broadcast")await sendBroadcast();
+    else if(action==="install")await installPlayerJournals();
     else if(action==="catalogues")await installPlayerCatalogues();
     else if(action==="import")await importPrivateGMJournals();
     else if(action==="import-scenes")await importScenes();

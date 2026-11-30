@@ -2,7 +2,7 @@
   "id": "cy-borg",
   "title": "GOD_IS_OFFLINE (Development)",
   "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "authors": [
     {
       "name": "mcglintlock"
@@ -14,7 +14,8 @@
   "styles": [
     "css/cy-borg.css",
     "css/gio-sheet.css",
-    "css/gio-manager.css"
+    "css/gio-manager.css",
+    "css/gio-immersion.css"
   ],
   "languages": [
     {

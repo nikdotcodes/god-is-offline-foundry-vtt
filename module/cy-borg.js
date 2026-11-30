@@ -1,3 +1,4 @@
+import { registerImmersion } from "./gio-immersion.js";
 import { registerTraumaControls } from "./gio-trauma-controls.js";
 import { registerGIOOperations } from "./gio-operations.js";
 import { registerGIODataModels } from "./data/gio-models.mjs";
@@ -32,6 +33,7 @@ Hooks.once("init", async () => {
   window.showChatAd = showChatAd;
   window.showPopupAd = showPopupAd;
   registerSystemSettings();
+  registerImmersion();
   registerCampaignManager();
   registerGIOOperations();
   registerTraumaControls();
@@ -47,7 +49,8 @@ Hooks.once("init", async () => {
 });
 
 Hooks.once("ready", async () => {
-  initializeAdBot();
+  // Only explicit GM transmissions are enabled in this campaign.
+  // Legacy random ad bot is intentionally not started.
 });
 
 const consoleBanner = () => {
