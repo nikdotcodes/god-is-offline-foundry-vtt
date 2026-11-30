@@ -1,7 +1,7 @@
 <div class="gio-manager-content">
   <h2>GOD_IS_OFFLINE // GM CONTROL</h2>
   <p>Private campaign state. Save edits before using other controls.</p>
-  <h3>Resources</h3>
+  <details><summary>Resource installation and imagery</summary>
   <div class="button-row">
     <button type="button" class="sheet-button big-button gio-manager-action" data-action="install">Install player journals</button>
     <button type="button" class="sheet-button big-button gio-manager-action" data-action="import">Import private GM JSON</button>
@@ -13,7 +13,9 @@
   </div>
   <label>Illustrated journal <select name="illustrated">{{#each illustrated}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label>
   <button type="button" class="sheet-button big-button gio-manager-action" data-action="preview-images">Preview journal images</button>
-  <h3>Session preparation</h3>
+  </details><h3>Session preparation</h3>
+  <p>Session {{state.session}} — {{#if state.sessionActive}}ACTIVE{{else}}PREPARATION{{/if}}</p>
+  <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="session-start">Start session</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="session-end">Close session and debrief</button></div>
   <label>Session <input type="number" min="1" name="session" value="{{state.session}}"></label>
   <label>GM notes <textarea name="notes" rows="4">{{state.notes}}</textarea></label>
   <h3>Faction clocks</h3>
@@ -35,6 +37,18 @@
   </div>
   <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-traits-combat">Reset crew combat traits</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-traits-session">Reset crew session traits</button></div>
   <button type="button" class="sheet-button big-button gio-manager-action" data-action="reset-implants-mission">Reset crew mission implants</button>
+  <h3>Encounter response clock</h3>
+  <p>{{state.encounterName}} — {{encounterSegments}} {{state.encounterValue}}/{{state.encounterMax}}</p>
+  <div class="button-row"><button type="button" class="sheet-button big-button gio-manager-action" data-action="encounter-edit">Configure</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="encounter-tick" data-delta="-1">−</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="encounter-tick" data-delta="1">+</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="encounter-reset">Reset</button></div>
+  <h3>Server tracker // private</h3>
+  {{#each servers}}<div class="gio-tracking-row"><strong>{{name}}</strong> — {{status}}<button type="button" class="sheet-button big-button gio-manager-action" data-action="server-edit" data-index="{{index}}">Edit</button></div>{{/each}}
+  <h3>Contracts</h3>
+  {{#each state.jobs}}<div class="gio-tracking-row"><strong>{{name}}</strong> — {{status}}<button type="button" class="sheet-button big-button gio-manager-action" data-action="job-edit" data-id="{{id}}">Edit</button><button type="button" class="sheet-button big-button gio-manager-action" data-action="job-publish" data-id="{{id}}">Publish / update</button></div>{{/each}}
+  <button type="button" class="sheet-button big-button gio-manager-action" data-action="job-edit">New contract</button>
+  <h3>Objectives // private</h3>
+  {{#each state.tasks}}<div class="gio-tracking-row"><strong>{{name}}</strong> — {{status}}<button type="button" class="sheet-button big-button gio-manager-action" data-action="task-edit" data-id="{{id}}">Edit</button></div>{{/each}}
+  <button type="button" class="sheet-button big-button gio-manager-action" data-action="task-edit">New objective</button>
+  <details><summary>Session archive</summary>{{#each state.sessionLog}}<article><strong>Session {{session}} — {{event}}</strong><p>{{summary}}</p></article>{{else}}<p>No session entries.</p>{{/each}}</details>
   <h3>Campaign tracking // private</h3>
   <label>Crew reputation (-2 to +2) <input type="number" min="-2" max="2" name="reputation" value="{{state.reputation}}"></label>
   <label>Contract board drafts <textarea name="contracts" rows="4">{{state.contracts}}</textarea></label>

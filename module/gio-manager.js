@@ -1,3 +1,4 @@
+import { trackingDefaults,trackingAction } from "./gio-campaign-tracking.js";
 import { restrictedReset } from "./gio-corruption.js";
 import { resetImplants } from "./gio-operations.js";
 import { resetTraits } from "./gio-traits.js";
@@ -18,7 +19,7 @@ async function stateDocument(){
  if((doc.ownership.default ?? 0) > 0 || Object.entries(doc.ownership).some(([id,level]) => id !== "default" && level > 0 && !game.users.get(id)?.isGM)) throw Error("Campaign state has non-private ownership. Set all player permissions to None before opening.");
  return doc;
 }
-const read=doc=>({...{reputation:0,contracts:"",timeline:"",relationships:"",downtime:"",objectives:""},...foundry.utils.deepClone(doc.getFlag(scope(),"managerState"))});
+const read=doc=>({...trackingDefaults(),...{reputation:0,contracts:"",timeline:"",relationships:"",downtime:"",objectives:""},...foundry.utils.deepClone(doc.getFlag(scope(),"managerState"))});
 async function save(doc,state){await doc.setFlag(scope(),"managerState",state);}
 async function reveal(entry){
  if(!entry || !entry.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-") || entry.getFlag(scope(),"managerState")) throw Error("Cannot reveal campaign state.");
@@ -30,7 +31,7 @@ async function reveal(entry){
  ui.notifications.info("Handout revealed: "+entry.name);
 }
 class GIOCampaignManager extends foundry.appv1.api.Application {
- static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{id:"gio-campaign-manager",title:"GOD_IS_OFFLINE // Campaign Manager",classes:["cy","sheet","gio-manager"],template:"systems/cy-borg/templates/gio-manager.html",width:720,height:700,resizable:true});}
+ static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{id:"gio-campaign-manager",title:"GOD_IS_OFFLINE // Campaign Manager",classes:["cy","sheet","gio-manager"],template:"systems/cy-borg/templates/gio-manager.html",width:880,height:760,resizable:true});}
  constructor(doc){super();this.doc=doc;this.busy=false;}
  async getData(){
   if(!game.user.isGM)throw Error("GM only.");
@@ -38,7 +39,7 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
   const actors=game.actors.filter(a=>a.type==="character").map(a=>({id:a.id,name:a.name,level:a.system.level??1,hp:a.system.hitPoints.value,selected:s.crew.includes(a.id)}));
   const handouts=game.journal.filter(j=>j.getFlag(scope(),"campaignJournalKey")?.startsWith("gm:handout-")).map(j=>({id:j.id,name:j.name}));
   const illustrated=game.journal.filter(j=>j.pages.some(p=>p.getFlag(scope(),"journalImage"))).map(j=>({id:j.id,name:j.name}));
-  return {state:s,actors,handouts,illustrated,clocks:s.clocks.map((c,i)=>({...c,index:i,segments:Array.from({length:c.max},(_,n)=>n<c.value?"■":"□").join(" ")}))};
+  return {state:s,actors,handouts,illustrated,servers:s.servers.map((x,i)=>({...x,index:i})),encounterSegments:Array.from({length:s.encounterMax},(_,i)=>i<s.encounterValue?"■":"□").join(" "),clocks:s.clocks.map((c,i)=>({...c,index:i,segments:Array.from({length:c.max},(_,n)=>n<c.value?"■":"□").join(" ")}))};
  }
  activateListeners(html){
   super.activateListeners(html);
@@ -79,6 +80,8 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
       await rollLevelUp(actor);
       if((actor.system.level??1)===before){ui.notifications.warn("Advancement stopped at "+actor.name+". Earlier changes were retained.");break;}
      }
+    }else if(/^(server-|job-|task-|session-|encounter-)/.test(action)){
+     if(await trackingAction(action,s,event.currentTarget))await save(this.doc,s);
     }else if(action==="reveal")await reveal(game.journal.get(html.find('[name="handout"]').val()));
     else if(action==="open"){
      const doc=game.journal.get(html.find('[name="handout"]').val());if(doc)doc.sheet.render(true);
