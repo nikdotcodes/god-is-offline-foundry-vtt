@@ -24,3 +24,10 @@
 .gio-redesign .gio-meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0}
 .gio-redesign .gio-meter span{border:1px solid #777;padding:7px;text-align:center;color:#ddd}
 .gio-redesign .gio-meter .gio-meter-filled{background:#f0e848;color:#171717;font-weight:bold}
+
+/* Dossier only: keep the description from filling the entire enlarged sheet. */
+.gio-redesign .sheet-body .dossier-tab{height:auto!important;min-height:0!important;background:transparent;}
+.gio-redesign .gio-dossier-description{height:180px;min-height:0;max-height:180px;width:100%;overflow:auto;box-sizing:border-box;}
+.gio-redesign .gio-dossier-description .editor,.gio-redesign .gio-dossier-description prose-mirror{height:100%!important;min-height:0!important;max-height:100%;display:flex;flex-direction:column;}
+.gio-redesign .gio-dossier-description .editor-content,.gio-redesign .gio-dossier-description .ProseMirror{flex:1 1 auto;min-height:0!important;height:auto!important;overflow:auto;overflow-wrap:anywhere;}
+.gio-redesign .gio-dossier-description .editor-menu{flex:0 0 auto;flex-wrap:wrap;}

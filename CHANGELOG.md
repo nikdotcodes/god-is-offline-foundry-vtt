@@ -1,3 +1,7 @@
+# GOD_IS_OFFLINE 1.0.0-rc.4
+
+- Compact Dossier rich-text description editor with scrolling; no character data changes.
+
 # GOD_IS_OFFLINE 1.0.0-rc.3
 
 - Assign imported scene background images to V14 embedded Level documents.
