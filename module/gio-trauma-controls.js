@@ -1,3 +1,4 @@
+import { traumaTick } from "./gio-rules.mjs";
 import { rollBattered } from "./combat/battered.js";
 import { ask } from "./gio-operations.js";
 const scope=()=>game.system.id;
@@ -17,9 +18,7 @@ export function registerTraumaControls(){
   await c.setFlag(scope(),"traumaTickRound",change.round);
   const seen=new Set();
   for(const cb of c.combatants){const a=cb.actor;if(a?.type!=="character"||seen.has(a.uuid)||!["dying","shock"].includes(a.system.traumaState))continue;seen.add(a.uuid);
-   const rounds=Math.max(0,a.system.traumaRounds-1),update={"system.traumaRounds":rounds};
-   if(!rounds){update["system.traumaState"]=a.system.traumaState==="dying"?"dead":"none";if(a.system.traumaState==="shock")update["system.hitPoints.value"]=1;}
-   await a.update(update);
+   const update=traumaTick(a.system);if(update)await a.update(update);
   }
  });
 }

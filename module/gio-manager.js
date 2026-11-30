@@ -50,6 +50,7 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
    this.busy=true;html.find(".gio-manager-action").prop("disabled",true);
    try{
     const action=event.currentTarget.dataset.action;
+    await stateDocument();
     const s=read(this.doc);
     if(action==="broadcast")await sendBroadcast();
     else if(action==="install")await installPlayerJournals();

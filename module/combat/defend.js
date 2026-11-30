@@ -1,3 +1,4 @@
+import { succeeds,unarmouredSoak } from "../gio-rules.mjs";
 import { hasImplant,offerImplant } from "../gio-operations.js";
 import { offer } from "../gio-traits.js";
 import { addShowDicePromise, diceSound, showDice } from "../dice.js";
@@ -20,7 +21,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
   await defendRoll.evaluate();
   await showDice(defendRoll);
 
-  if(defendRoll.terms[0].results[0].result!==20&&defendRoll.total<defendDR&&await offerImplant(actor,"reflex-accelerator","Reroll this failed defence?")){await defendRoll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Defence — discarded"});defendRoll=await new Roll(defendFormula).evaluate();await showDice(defendRoll);}
+  if(!succeeds(defendRoll.terms[0].results[0].result,defendRoll.total,defendDR)&&await offerImplant(actor,"reflex-accelerator","Reroll this failed defence?")){await defendRoll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Defence — discarded"});defendRoll=await new Roll(defendFormula).evaluate();await showDice(defendRoll);}
   const d20Result = defendRoll.terms[0].results[0].result;
   const isFumble = d20Result === 1;
   const isCrit = d20Result === 20;
@@ -35,7 +36,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
   if (isCrit) {
     // critical success
     defendOutcome = game.i18n.localize("CY.DefendCritText");
-  } else if (defendRoll.total >= defendDR) {
+  } else if (succeeds(d20Result,defendRoll.total,defendDR)) {
     // success
     defendOutcome = game.i18n.localize("CY.Dodge");
   } else {
@@ -49,7 +50,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
     // roll 2: incoming damage
     let damageFormula = incomingAttack;
     if (isFumble) {
-      damageFormula += " * 2";
+      damageFormula = "(" + damageFormula + ") * 2";
     }
     damageRoll = new Roll(damageFormula, {});
     await damageRoll.evaluate();
@@ -65,7 +66,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
         CONFIG.CY.armorTiers[armor.system.tier.value].damageReductionDie;
       items.push(armor);
     }
-    if(!damageReductionDie&&hasImplant(actor,"subdermal-plating"))damageReductionDie="1d2";
+    if(!damageReductionDie)damageReductionDie=unarmouredSoak(armor,hasImplant(actor,"subdermal-plating"));
     if (damageReductionDie) {
       armorRoll = new Roll("@die", { die: damageReductionDie });
       await armorRoll.evaluate();

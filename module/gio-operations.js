@@ -1,3 +1,4 @@
+import { recoveryUpdate } from "./gio-rules.mjs";
 import { contextualDR,hasTrait,offer,resetTraits } from "./gio-traits.js";
 import { rollLevelUp } from "./actor/level-up.js";
 const scope=()=>game.system.id;
@@ -30,11 +31,15 @@ export async function installImplant(a,key){
  }finally{busy.delete(a.uuid);}
 }
 export async function removeImplant(a,key){if(!game.user.isGM||!a.isOwner)return;const i=active(a,key);if(i&&await ask("Remove implant","<p>Uninstall without refund or automatic healing?</p>"))await i.update({"system.equipped":false});}
+const implantLocks=new Set();
 export async function offerImplant(a,key,description){
+ const lock=a.uuid+":"+key;if(implantLocks.has(lock))return false;implantLocks.add(lock);
+ try{
  const i=active(a,key);if(!a.isOwner||!i||i.getFlag(scope(),"implantUsed")||!implants[key]?.period)return false;
  if(!await ask(implants[key].name,"<p>"+esc(description)+"</p>"))return false;
  if(i.getFlag(scope(),"implantUsed")||!active(a,key))return false;
  await i.setFlag(scope(),"implantUsed",true);return true;
+ }finally{implantLocks.delete(lock);}
 }
 export async function resetImplants(a,period){if(!game.user.isGM||!a.isOwner)return;for(const [key,v] of Object.entries(implants))if(v.period===period){const i=active(a,key);if(i)await i.setFlag(scope(),"implantUsed",false);}}
 export async function contextualTest(a){
@@ -55,9 +60,9 @@ export async function medicalHeal(a){
  const characters=game.actors.filter(x=>x.type==="character");
  const input=await ask("Administer medical supplies","<p>GM confirms supplies consumed and treatment permitted.</p><select name='target'>"+characters.map(x=>"<option value='"+x.id+"'>"+esc(x.name)+"</option>").join("")+"</select><label>Base healing <input name='hp' type='number' min='0' value='4'></label>",h=>({target:h.find("[name=target]").val(),hp:Number(h.find("[name=hp]").val())}));
  if(!input||!Number.isSafeInteger(input.hp)||input.hp<0)return;
- const t=game.actors.get(input.target);if(!t||["dead","dying","system-failure"].includes(t.system.traumaState))return ui.notifications.warn("Resolve trauma first.");
+ const t=game.actors.get(input.target);if(!t||t.type!=="character")return;
  const amount=input.hp+(hasTrait(a,"street-surgeon")?2:0);
- await t.update({"system.hitPoints.value":Math.min(t.system.hitPoints.max,t.system.hitPoints.value+amount)});
+ const update=recoveryUpdate(t.system,amount);if(!update)return ui.notifications.warn("Resolve trauma first.");await t.update(update);
 }
 export async function catchUp(a){
  if(!game.user.isGM||!a.isOwner)return;
@@ -66,8 +71,9 @@ export async function catchUp(a){
  while(a.system.level<target){const old=a.system.level;await rollLevelUp(a);if(a.system.level===old)break;}
 }
 export function registerGIOOperations(){
+ Hooks.on("deleteCombat",async(combat,options,userId)=>{if(!game.user.isGM||game.user.id!==userId||!combat.getFlag(scope(),"encounterReset"))return;const seen=new Set();for(const c of combat.combatants){const a=c.actor;if(a?.type!=="character"||seen.has(a.uuid))continue;seen.add(a.uuid);await a.update({"system.shortRestUsed":false});}});
  Hooks.on("updateCombat",async(combat,change,options,userId)=>{
  if(!game.user.isGM||game.user.id!==userId||change.round!==1||combat.getFlag(scope(),"encounterReset"))return;
- try{await combat.setFlag(scope(),"encounterReset",true);const seen=new Set();for(const c of combat.combatants){const a=c.actor;if(a?.type!=="character"||seen.has(a.uuid))continue;seen.add(a.uuid);await resetTraits(a,"combat");await resetImplants(a,"combat");await a.update({"system.shortRestUsed":false});}}catch(e){console.error("GIO encounter reset",e);}
+ try{await combat.setFlag(scope(),"encounterReset",true);const seen=new Set();for(const c of combat.combatants){const a=c.actor;if(a?.type!=="character"||seen.has(a.uuid))continue;seen.add(a.uuid);await resetTraits(a,"combat");await resetImplants(a,"combat");}}catch(e){console.error("GIO encounter reset",e);}
  });
 }

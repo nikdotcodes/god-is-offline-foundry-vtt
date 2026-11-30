@@ -2,7 +2,7 @@
   "id": "cy-borg",
   "title": "GOD_IS_OFFLINE (Development)",
   "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "authors": [
     {
       "name": "mcglintlock"

@@ -12,6 +12,7 @@ export const hasTrait=(a,k)=>ownedTraits(a).some(i=>i.getFlag(scope(),"catalogKe
 const uses=a=>a.getFlag(scope(),"traitUses")??{};
 export const available=(a,k)=>hasTrait(a,k)&&!!limits[k]&&!uses(a)[k];
 const busy=new Set();
+const useLocks=new Set();
 const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 function choose(title,content,read,width=420){return new Promise(resolve=>new Dialog({title,content,buttons:{yes:{label:"Confirm",callback:h=>resolve(read(h))},no:{label:"Cancel",callback:()=>resolve(null)}},default:"no",close:()=>resolve(null)},{width,resizable:true}).render(true));}
 export async function selectTrait(a){
@@ -34,8 +35,8 @@ export async function selectTrait(a){
 }
 export function traitRows(a){return ownedTraits(a).map(i=>{const k=i.getFlag(scope(),"catalogKey").slice(6);return {key:k,name:i.name,rule:traits.find(([n])=>slug(n)===k)?.[1],limited:!!limits[k],used:!!uses(a)[k],manual:["overclocked","ghost-protocol","dead-channel","premonition","scavenger"].includes(k)};});}
 export async function consume(a,k){
- if(!a.isOwner||!available(a,k))return false;
- await a.setFlag(scope(),"traitUses",{...uses(a),[k]:true});return true;
+ const lock=a.uuid;if(useLocks.has(lock)||!a.isOwner||!available(a,k))return false;
+ useLocks.add(lock);try{await a.setFlag(scope(),"traitUses",{...uses(a),[k]:true});return true;}finally{useLocks.delete(lock);}
 }
 export async function offer(a,k,description){
  if(!a.isOwner||!available(a,k))return false;
