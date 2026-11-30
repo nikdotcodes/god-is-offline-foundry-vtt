@@ -31,14 +31,14 @@ async function uploadImage(s){
 // V14 stores background images on embedded Level documents, not Scene.background.
 export async function assignSceneBackground(scene,src){
  const levels=scene.getEmbeddedCollection("Level");
- const level=levels.contents?.[0]??Array.from(levels.values())[0];
+ const level=(levels.contents??Array.from(levels.values()))[0];
  if(level){
   await scene.updateEmbeddedDocuments("Level",[{_id:level.id,"background.src":src}]);
  }else{
   await scene.createEmbeddedDocuments("Level",[{name:"Ground",elevation:{bottom:0,top:10},background:{src}}]);
  }
  const saved=scene.getEmbeddedCollection("Level");
- const first=saved.contents?.[0]??Array.from(saved.values())[0];
+ const first=(saved.contents??Array.from(saved.values()))[0];
  if(first?.background?.src!==src)throw Error("Background path was not saved for "+scene.name);
 }
 export async function repairSceneBackgrounds(){
