@@ -1,3 +1,4 @@
+import { resetTraits } from "./gio-traits.js";
 import { updateJournalFormatting, importJournalImages, previewJournalImages } from "./gio-journal-layout.js";
 import { installPlayerJournals, importPrivateGMJournals } from "./gio-journals.js";
 import { installPlayerCatalogues } from "./gio-catalogues.js";
@@ -61,6 +62,9 @@ class GIOCampaignManager extends foundry.appv1.api.Application {
      const i=Number(event.currentTarget.dataset.index),delta=Number(event.currentTarget.dataset.delta);
      if(!s.clocks[i]||![-1,1].includes(delta))return;
      s.clocks[i].value=Math.max(0,Math.min(s.clocks[i].max,s.clocks[i].value+delta));await save(this.doc,s);
+    }else if(action==="reset-traits-session"||action==="reset-traits-combat"){
+     for(const id of s.crew){const a=game.actors.get(id);if(a?.type==="character")await resetTraits(a,action.endsWith("session")?"session":"combat");}
+     ui.notifications.info("Saved crew trait uses reset.");
     }else if(action==="advance"){
      const crew=s.crew.map(id=>game.actors.get(id)).filter(a=>a?.type==="character");
      if(!crew.length)throw Error("Save a crew selection first.");

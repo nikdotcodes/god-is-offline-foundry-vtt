@@ -1,3 +1,4 @@
+import { traitRows, selectTrait, manualUse, resetTraits, slots, ownedTraits } from "../gio-traits.js";
 import { nopeShowAd } from "../corpcomm/ad-bot.js";
 import { testAgility, testKnowledge, testPresence, testStrength, testToughness } from "./ability-tests.js";
 import { CYActorSheet } from "./actor-sheet.js";
@@ -85,6 +86,9 @@ export class CYCharacterSheet extends CYActorSheet {
       .filter(item => !item.system.cyberdeckId)
       .sort(byName);
     superData.data.system.encumberedClass = this.actor.isEncumbered ? "encumbered": "";
+    superData.gioTraits = traitRows(this.actor);
+    superData.gioTraitSlots = slots(this.actor.system.level)-ownedTraits(this.actor).length;
+    superData.gioOwner = this.actor.isOwner;
     superData.gioGM = game.user.isGM && this.actor.isOwner;
     superData.gioLevel = this.actor.system.level ?? 1;
     superData.gioCorruption = this.actor.system.corruption ?? 0;
@@ -96,6 +100,7 @@ export class CYCharacterSheet extends CYActorSheet {
   /** @override */
   activateListeners(html) {
     super.activateListeners(html);
+    if(this.actor.isOwner) html.find(".gio-trait-action").on("click",async e=>{e.preventDefault();const k=e.currentTarget.dataset.action;try{if(k==="choose")await selectTrait(this.actor);else if(k==="reset-combat")await resetTraits(this.actor,"combat");else if(k==="reset-session")await resetTraits(this.actor,"session");else await manualUse(this.actor,k);}catch(err){ui.notifications.error(err.message);}});
     if (game.user.isGM && this.actor.isOwner) html.find(".gio-action").on("click", async event => {
       event.preventDefault();
       const a = this.actor;

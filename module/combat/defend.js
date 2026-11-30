@@ -1,3 +1,4 @@
+import { offer } from "../gio-traits.js";
 import { addShowDicePromise, diceSound, showDice } from "../dice.js";
 import { rollInfestationTriggers } from "../actor/infestations.js";
 import { d20Formula } from "../utils.js";
@@ -9,6 +10,7 @@ const DEFEND_ROLL_CARD_TEMPLATE =
  * Do the actual defend rolls and resolution.
  */
 export async function rollDefend(actor, defendDR, incomingAttack) {
+  if(await offer(actor,"combat-reflexes","Reduce defence DR by 4 before rolling?")) defendDR=Number(defendDR)-4;
   const agility = actor.system.abilities.agility.value;
   const defendFormula = d20Formula(agility);
 
@@ -67,6 +69,7 @@ export async function rollDefend(actor, defendDR, incomingAttack) {
       addShowDicePromise(dicePromises, armorRoll);
       damage = Math.max(damage - armorRoll.total, 0);
     }
+    if(damage>0&&await offer(actor,"pain-editor","Reduce this incoming damage by D6?")){const pain=await new Roll("1d6").evaluate();damage=Math.max(0,damage-pain.total);await pain.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Pain Editor — damage reduction"});}
     if (dicePromises) {
       await Promise.all(dicePromises);
     }

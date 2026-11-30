@@ -109,6 +109,16 @@
           <button type="button" class="sheet-button big-button gio-action" data-action="clinical">Clinical treatment (GM confirms)</button>
           <button type="button" class="sheet-button big-button gio-action" data-action="clear">Confirm recovered from injury/shock</button>
           {{/if}}
+          <h3>Milestone traits</h3>
+          <p>Unfilled slots: {{gioTraitSlots}}</p>
+          {{#each gioTraits}}
+          <p><strong>{{name}}</strong> — {{rule}} {{#if limited}}({{#if used}}Used{{else}}Ready{{/if}}){{/if}}</p>
+          {{#if ../gioOwner}}{{#if manual}}<button type="button" class="sheet-button big-button gio-trait-action" data-action="{{key}}" {{#if used}}disabled{{/if}}>Use {{name}}</button>{{/if}}{{/if}}
+          {{/each}}
+          {{#if gioGM}}
+          <button type="button" class="sheet-button big-button gio-trait-action" data-action="choose">Choose milestone trait</button>
+          <div class="button-row"><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-combat">Reset combat traits</button><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-session">Reset session traits</button></div>
+          {{/if}}
           <label>Permanent injuries</label>
           <textarea name="system.injuries" rows="5">{{data.system.injuries}}</textarea>
         </div>

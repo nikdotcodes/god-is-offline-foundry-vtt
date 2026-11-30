@@ -1,3 +1,4 @@
+import { selectTrait } from "../gio-traits.js";
 // GOD_IS_OFFLINE milestone advancement. The GM authorises each milestone.
 export async function rollLevelUp(actor) {
   if (!game.user.isGM || !actor.isOwner || actor.type !== "character") {
@@ -40,9 +41,10 @@ export async function rollLevelUp(actor) {
   };
   if (improve) update["system.abilities." + choice + ".value"] = actor.system.abilities[choice].value + 1;
   await actor.update(update);
+  if (next === 3 || next === 5) await selectTrait(actor);
   await roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: "Level " + next + " — +" + gain + " HP" + (improve ? ", +1 " + choice : "") +
-      (next % 2 ? ". Choose a new permanent trait (no duplicates)." : "")
+      (next % 2 ? ". Trait slot unlocked; unfilled slots can be selected in GIO." : "")
   });
 }
