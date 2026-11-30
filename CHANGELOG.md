@@ -1,3 +1,8 @@
+# GOD_IS_OFFLINE 1.0.0-rc.3
+
+- Assign imported scene background images to V14 embedded Level documents.
+- Add GM repair control for existing imported scenes; preserves walls, tokens, lighting and pins. Select original scene bundle to restore backgrounds.
+
 # GOD_IS_OFFLINE 1.0.0-rc.2
 
 - Compact Session number and Crew reputation numeric fields in Campaign Manager.

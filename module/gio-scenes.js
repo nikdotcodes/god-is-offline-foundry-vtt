@@ -28,6 +28,35 @@ async function uploadImage(s){
  if(!result?.path)throw Error("Map upload failed.");
  return result.path;
 }
+// V14 stores background images on embedded Level documents, not Scene.background.
+export async function assignSceneBackground(scene,src){
+ const levels=scene.getEmbeddedCollection("Level");
+ const level=levels.contents?.[0]??Array.from(levels.values())[0];
+ if(level){
+  await scene.updateEmbeddedDocuments("Level",[{_id:level.id,"background.src":src}]);
+ }else{
+  await scene.createEmbeddedDocuments("Level",[{name:"Ground",elevation:{bottom:0,top:10},background:{src}}]);
+ }
+ const saved=scene.getEmbeddedCollection("Level");
+ const first=saved.contents?.[0]??Array.from(saved.values())[0];
+ if(first?.background?.src!==src)throw Error("Background path was not saved for "+scene.name);
+}
+export async function repairSceneBackgrounds(){
+ if(!game.user.isGM)throw Error("GM only.");
+ const file=await chooseFile();if(!file)return;
+ if(file.size>25000000)throw Error("Scene bundle exceeds 25 MB.");
+ const data=validateSceneBundle(JSON.parse(await file.text()));
+ let repaired=0;const errors=[];
+ for(const s of data.scenes){
+  const scene=game.scenes.find(x=>x.getFlag(scope(),"sceneKey")===s.key);
+  if(!scene)continue;
+  try{const src=await uploadImage(s);await assignSceneBackground(scene,src);repaired++;}
+  catch(e){errors.push(s.name+": "+e.message);console.error("GIO background repair",s.name,e);}
+ }
+ if(errors.length)ui.notifications.error("Repaired "+repaired+" backgrounds. Failed: "+errors.join("; "),{permanent:true});
+ else ui.notifications.info("Repaired "+repaired+" scene backgrounds. Reopen the scenes to inspect.");
+}
+
 async function resolveEnemies(keys){
  const out=new Map();if(!keys.size)return out;
  const pack=game.packs.get("world.gio-enemies");if(!pack)throw Error("Import private GM journals and enemies before scenes.");
@@ -55,8 +84,9 @@ export async function importScenes(){
   const notes=s.pins.map(p=>{const j=game.journal.find(x=>x.getFlag(scope(),"campaignJournalKey")===p.journal);if(!j)throw Error("Missing journal "+p.journal);return {x:p.x,y:p.y,entryId:j.id,text:"Reference",iconSize:32,texture:{src:"icons/svg/book.svg"}};});
   const tokens=[];
   for(const t of s.tokens){const a=actors.get(t.enemy);const token=await a.getTokenDocument({x:t.x,y:t.y,hidden:true,actorLink:false});const d=token.toObject();delete d._id;tokens.push(d);}
-  const scene=await Scene.create({name:s.name,folder:folder.id,active:false,navigation:false,width:s.width,height:s.height,padding:0,background:{src},grid:{type:0,size:70,distance:5,units:"ft"},tokenVision:!!s.interior,fog:{exploration:!!s.interior},environment:{darknessLevel:s.interior?0.25:0},flags:{[scope()]:{sceneKey:s.key}}});
+  const scene=await Scene.create({name:s.name,folder:folder.id,active:false,navigation:false,width:s.width,height:s.height,padding:0,grid:{type:0,size:70,distance:5,units:"ft"},tokenVision:!!s.interior,fog:{exploration:!!s.interior},environment:{darknessLevel:s.interior?0.25:0},flags:{[scope()]:{sceneKey:s.key}}});
   try{
+   await assignSceneBackground(scene,src);
    if(s.walls.length)await scene.createEmbeddedDocuments("Wall",s.walls.map(w=>({c:w.c,door:w.door,ds:w.state})));
    if(s.lights.length)await scene.createEmbeddedDocuments("AmbientLight",s.lights.map(l=>({x:l.x,y:l.y,config:{dim:l.dim,bright:l.bright,color:l.color,alpha:0.35}})));
    if(notes.length)await scene.createEmbeddedDocuments("Note",notes);
