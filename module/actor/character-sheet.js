@@ -18,12 +18,12 @@ export class CYCharacterSheet extends CYActorSheet {
   /** @override */
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
-      classes: ["cy", "sheet", "actor", "character"],
+      classes: ["cy", "sheet", "actor", "character", "gio-redesign"],
       template: "systems/cy-borg/templates/actor/character-sheet.html",
       // width: 411,
       // height: 900,
-      width: 1000,
-      height: 582,
+      width: 1100,
+      height: 720,
       tabs: [
         {
           navSelector: ".sheet-tabs",
@@ -98,6 +98,8 @@ export class CYCharacterSheet extends CYActorSheet {
     superData.gioLevel = this.actor.system.level ?? 1;
     superData.gioCorruption = this.actor.system.corruption ?? 0;
     superData.gioStage = ["Uninfected","Whisper","Mark","Connection","Intrusion","Vessel","Threshold"][superData.gioCorruption] ?? "Unknown";
+    superData.gioCorruptionSegments=Array.from({length:6},(_,i)=>({number:i+1,filled:i<superData.gioCorruption}));
+    superData.gioHistory=(this.actor.getFlag(game.system.id,"corruptionHistory")??[]).slice(-10).reverse();
     superData.gioTrauma = this.actor.system.traumaState ?? "none";
     return superData;
   }

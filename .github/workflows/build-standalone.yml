@@ -16,7 +16,7 @@ jobs:
       - name: Install compendium tools
         run: npm install --no-save --ignore-scripts @foundryvtt/foundryvtt-cli
       - name: Test native schemas
-        run: node --test tests/data-models.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Build independent system
         run: node scripts/build-standalone.mjs
       - name: Validate JavaScript syntax

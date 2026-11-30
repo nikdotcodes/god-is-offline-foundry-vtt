@@ -70,8 +70,9 @@
       </div>  
     </div>
     <div class="tabs-col">
-      <nav class="sheet-tabs tabs" data-group="primary">
-        <a class="item" data-tab="gio"><div class="tab-label">GIO</div></a>
+      <div class="gio-status-strip" aria-label="Character status"><span>GOD_IS_OFFLINE</span><span>HP {{data.system.hitPoints.value}}/{{data.system.hitPoints.max}}</span><span>LV {{gioLevel}}</span><span>COR {{gioCorruption}}/6</span><span>TRAUMA: {{gioTrauma}}</span></div>
+      <nav class="sheet-tabs tabs gio-navigation" data-group="primary">
+        
         <a class="item" data-tab="dossier">
           <div class="tab-label">{{localize 'CY.Dossier'}}</div>
         </a>
@@ -87,50 +88,17 @@
         <a class="item" data-tab="equipment">
           <div class="tab-label">{{localize 'CY.Equipment'}}</div>          
         </a>
+        <a class="item" data-tab="gio"><div class="tab-label">Progression</div></a>
+        <a class="item" data-tab="gio-cyberware"><div class="tab-label">Cyberware</div></a>
+        <a class="item" data-tab="gio-medical"><div class="tab-label">Medical</div></a>
+        <a class="item" data-tab="gio-corruption"><div class="tab-label">Corruption</div></a>
       </nav>
       
       <div class="sheet-body">
-        <div class="tab" data-group="primary" data-tab="gio">
-          <h2>GOD_IS_OFFLINE</h2>
-          <p>Level {{gioLevel}} / 6</p>
-          <p>Corruption {{gioCorruption}} / 6 — {{gioStage}}</p>
-          <p>Critical Trauma: {{gioTrauma}} ({{data.system.traumaRounds}} rounds)</p>
-          <p>Short rest used: {{#if data.system.shortRestUsed}}Yes{{else}}No{{/if}}</p>
-          {{#if gioGM}}
-          <div class="button-row">
-            <button type="button" class="sheet-button big-button gio-action" data-action="corruption-up">+ Corruption</button>
-            <button type="button" class="sheet-button big-button gio-action" data-action="corruption-down">− Corruption</button>
-          </div>
-          <button type="button" class="sheet-button big-button gio-action" data-action="reset-rest">Reset short rest after encounter</button>
-          <div class="button-row">
-            <button type="button" class="sheet-button big-button gio-action" data-action="stabilise">Confirm successful stabilisation</button>
-            <button type="button" class="sheet-button big-button gio-operation" data-action="stabilise-test">Roll stabilisation</button>
-            <button type="button" class="sheet-button big-button gio-action" data-action="tick">Advance trauma round</button>
-          </div>
-          <button type="button" class="sheet-button big-button gio-action" data-action="clinical">Clinical treatment (GM confirms)</button>
-          <button type="button" class="sheet-button big-button gio-action" data-action="clear">Confirm recovered from injury/shock</button>
-          {{/if}}
-          <details open><summary>Milestone traits</summary>
-          <p>Unfilled slots: {{gioTraitSlots}}</p>
-          {{#each gioTraits}}
-          <p><strong>{{name}}</strong> — {{rule}} {{#if limited}}({{#if used}}Used{{else}}Ready{{/if}}){{/if}}</p>
-          {{#if ../gioOwner}}{{#if manual}}<button type="button" class="sheet-button big-button gio-trait-action" data-action="{{key}}" {{#if used}}disabled{{/if}}>Use {{name}}</button>{{/if}}{{/if}}
-          {{/each}}
-          {{#if gioGM}}
-          <button type="button" class="sheet-button big-button gio-trait-action" data-action="choose">Choose milestone trait</button>
-          <div class="button-row"><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-combat">Reset combat traits</button><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-session">Reset session traits</button></div>
-          {{/if}}
-          </details><details><summary>Cyberware // conventional</summary>
-          {{#each gioImplants}}<p><strong>{{name}}</strong> — {{rule}} {{#if installed}}[Installed] {{#if used}}[Used]{{/if}}{{/if}}</p>{{#if ../gioGM}}<button type="button" class="sheet-button big-button gio-operation" data-action="{{#if installed}}remove{{else}}install{{/if}}" data-key="{{key}}">{{#if installed}}Remove{{else}}Install{{/if}} {{name}}</button>{{/if}}{{/each}}
-          </details><details><summary>Restricted implants</summary>
-          {{#each gioRestricted}}<p><strong>{{name}}</strong> — {{rule}} {{#if used}}[Used]{{/if}}</p>{{#if ../gioGM}}{{#if installed}}<button type="button" class="sheet-button big-button gio-corruption-action" data-action="use" data-id="{{id}}" {{#if used}}disabled{{/if}}>Activate {{name}}</button>{{/if}}{{/if}}{{/each}}
-          {{#if gioGM}}<button type="button" class="sheet-button big-button gio-corruption-action" data-action="install">Install discovered implant</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="reset">Reset restricted implant uses</button>{{/if}}</details>
-          {{#if gioGM}}<details><summary>Corruption and bargains</summary><button type="button" class="sheet-button big-button gio-corruption-action" data-action="event">Record Corruption event</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="bargain">Offer bargain</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="threshold">Resolve Threshold choice</button></details>{{/if}}
-          {{#if gioOwner}}<button type="button" class="sheet-button big-button gio-operation" data-action="test">Contextual ability test</button>{{/if}}
-          {{#if gioGM}}<button type="button" class="sheet-button big-button gio-operation" data-action="medical">Administer medical supplies</button><button type="button" class="sheet-button big-button gio-operation" data-action="catch-up">Replacement character catch-up</button>{{/if}}
-          <label>Permanent injuries</label>
-          <textarea name="system.injuries" rows="5">{{data.system.injuries}}</textarea>
-        </div>
+        <div class="tab gio-panel" data-group="primary" data-tab="gio"><h2 class="gio-panel-title">PROGRESSION // MILESTONES</h2><div class="gio-readout"><strong>LEVEL {{gioLevel}} / 6</strong><span>Unfilled trait slots: {{gioTraitSlots}}</span></div><p>Levels 2, 4 and 6 improve an ability. Levels 3 and 5 unlock a permanent trait.</p>{{#if gioGM}}<div class="gio-controls"><button type="button" class="sheet-button big-button gio-trait-action" data-action="choose" >Choose milestone trait</button><button type="button" class="sheet-button big-button gio-operation" data-action="catch-up" >Replacement character catch-up</button></div>{{/if}}<h3>Acquired traits</h3>{{#each gioTraits}}<article class="gio-entry"><div class="gio-entry-head"><strong>{{name}}</strong>{{#if limited}}<span class="gio-state {{#if used}}gio-used{{else}}gio-ready{{/if}}">{{#if used}}USED{{else}}READY{{/if}}</span>{{else}}<span class="gio-state">PASSIVE</span>{{/if}}</div><p>{{rule}}</p>{{#if ../gioOwner}}{{#if manual}}<button type="button" class="sheet-button big-button gio-trait-action" data-action="{{key}}" {{#if used}}disabled{{/if}}>Use {{name}}</button>{{/if}}{{/if}}</article>{{else}}<p class="gio-muted">No milestone traits acquired.</p>{{/each}}{{#if gioGM}}<h3>GM usage controls</h3><div class="gio-controls"><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-combat" >Reset combat traits</button><button type="button" class="sheet-button big-button gio-trait-action" data-action="reset-session" >Reset session traits</button></div>{{/if}}{{#if gioOwner}}<button type="button" class="sheet-button big-button gio-operation" data-action="test" >Contextual ability test</button>{{/if}}</div>
+        <div class="tab gio-panel" data-group="primary" data-tab="gio-cyberware"><h2 class="gio-panel-title">CYBERWARE // AUGMENTATION</h2><h3>Conventional implants</h3>{{#each gioImplants}}<article class="gio-entry"><div class="gio-entry-head"><strong>{{name}}</strong><span class="gio-state {{#if installed}}gio-ready{{/if}}">{{#if installed}}INSTALLED{{else}}AVAILABLE{{/if}}</span></div><p>{{rule}}</p><p class="gio-muted">Base price: {{price}}¤ {{#if used}} · Used{{/if}}</p>{{#if ../gioGM}}<button type="button" class="sheet-button big-button gio-operation" data-action="{{#if installed}}remove{{else}}install{{/if}}" data-key="{{key}}">{{#if installed}}Remove{{else}}Install{{/if}} {{name}}</button>{{/if}}</article>{{/each}}<h3>Restricted implants // discovered only</h3>{{#each gioRestricted}}<article class="gio-entry"><div class="gio-entry-head"><strong>{{name}}</strong><span class="gio-state">{{#if installed}}{{#if used}}USED{{else}}INSTALLED{{/if}}{{else}}INACTIVE{{/if}}</span></div><p>{{rule}}</p>{{#if ../gioGM}}{{#if installed}}<button type="button" class="sheet-button big-button gio-corruption-action" data-action="use" data-id="{{id}}" {{#if used}}disabled{{/if}}>Activate {{name}}</button>{{/if}}{{/if}}</article>{{else}}<p class="gio-muted">No discovered restricted implants.</p>{{/each}}{{#if gioGM}}<div class="gio-controls"><button type="button" class="sheet-button big-button gio-corruption-action" data-action="install" >Install discovered implant</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="reset" >Reset restricted implant uses</button></div>{{/if}}</div>
+        <div class="tab gio-panel" data-group="primary" data-tab="gio-medical"><h2 class="gio-panel-title">MEDICAL // VITALS</h2><div class="gio-readout"><strong>HP {{data.system.hitPoints.value}} / {{data.system.hitPoints.max}}</strong><span>Trauma: {{gioTrauma}} ({{data.system.traumaRounds}} rounds)</span></div><p>Short rest used: {{#if data.system.shortRestUsed}}Yes{{else}}No{{/if}}</p><p>Short rest: +3 HP. Full rest: +5 HP. Resolve unresolved Critical Trauma before ordinary recovery.</p><label class="gio-field">Permanent injuries<textarea name="system.injuries" rows="5">{{data.system.injuries}}</textarea></label>{{#if gioGM}}<h3>GM treatment and trauma controls</h3><div class="gio-controls"><button type="button" class="sheet-button big-button gio-action" data-action="reset-rest" >Reset short rest after encounter</button><button type="button" class="sheet-button big-button gio-action" data-action="stabilise" >Confirm successful stabilisation</button><button type="button" class="sheet-button big-button gio-operation" data-action="stabilise-test" >Roll stabilisation</button><button type="button" class="sheet-button big-button gio-action" data-action="tick" >Advance trauma round</button><button type="button" class="sheet-button big-button gio-action" data-action="clinical" >Clinical treatment (GM confirms)</button><button type="button" class="sheet-button big-button gio-action" data-action="clear" >Confirm recovered from injury/shock</button><button type="button" class="sheet-button big-button gio-operation" data-action="medical" >Administer medical supplies</button></div>{{/if}}</div>
+        <div class="tab gio-panel" data-group="primary" data-tab="gio-corruption"><h2 class="gio-panel-title">CORRUPTION // SIGNAL</h2><div class="gio-readout"><strong>{{gioCorruption}} / 6 — {{gioStage}}</strong><span>Entanglement, not morality</span></div><div class="gio-meter" aria-label="Corruption {{gioCorruption}} of 6">{{#each gioCorruptionSegments}}<span class="{{#if filled}}gio-meter-filled{{/if}}">{{number}}</span>{{/each}}</div><p>Ordinary implants and standard Nano Powers do not automatically cause Corruption. At Threshold, player agency remains intact.</p>{{#if gioGM}}<h3>GM controls</h3><div class="gio-controls"><button type="button" class="sheet-button big-button gio-action" data-action="corruption-up" >+ Corruption</button><button type="button" class="sheet-button big-button gio-action" data-action="corruption-down" >− Corruption</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="event" >Record Corruption event</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="bargain" >Offer bargain</button><button type="button" class="sheet-button big-button gio-corruption-action" data-action="threshold" >Resolve Threshold choice</button></div>{{/if}}<h3>Recorded events</h3>{{#each gioHistory}}<article class="gio-entry"><strong>{{before}} → {{after}}</strong><p>{{reason}}</p></article>{{else}}<p class="gio-muted">No recorded events.</p>{{/each}}</div>
         {{> systems/cy-borg/templates/actor/dossier-tab.html}}
         {{> systems/cy-borg/templates/actor/combat-tab.html}}
         {{> systems/cy-borg/templates/actor/feats-tab.html}}
