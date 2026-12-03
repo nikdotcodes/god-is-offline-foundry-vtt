@@ -1,15 +1,22 @@
 {
   "id": "cy-borg",
-  "title": "CY_BORG",
-  "description": "Foundry VTT system for CY_BORG.",
-  "version": "5.0.0",
+  "title": "GOD_IS_OFFLINE",
+  "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
+  "version": "1.0.0",
   "authors": [
     {
       "name": "mcglintlock"
     }
   ],
-  "esmodules": ["module/cy-borg.js"],
-  "styles": ["css/cy-borg.css"],
+  "esmodules": [
+    "module/cy-borg.js"
+  ],
+  "styles": [
+    "css/cy-borg.css",
+    "css/gio-sheet.css",
+    "css/gio-manager.css",
+    "css/gio-immersion.css"
+  ],
   "languages": [
     {
       "lang": "en",
@@ -25,6 +32,72 @@
   "documentTypes": {
     "Combat": {
       "cy": {}
+    },
+    "Actor": {
+      "character": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "description",
+          "special"
+        ]
+      },
+      "vehicle": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    },
+    "Item": {
+      "app": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "armor": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "class": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "cyberdeck": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "equipment": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "feat": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "infestation": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "nanoPower": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "weapon": {
+        "htmlFields": [
+          "description",
+          "special"
+        ]
+      }
     }
   },
   "packFolders": [
@@ -88,9 +161,7 @@
   "compatibility": {
     "maximum": "14",
     "minimum": "14",
-    "verified": "13"
+    "verified": "14"
   },
-  "url": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt",
-  "manifest": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt/releases/latest/download/system.json",
-  "download": "https://github.com/fvtt-fria-ligan/cyborg-foundry-vtt/releases/latest/download/system.zip"
+  "url": "https://github.com/nikdotcodes/god-is-offline-foundry-vtt"
 }

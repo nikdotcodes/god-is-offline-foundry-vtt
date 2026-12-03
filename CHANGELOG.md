@@ -1,3 +1,34 @@
+# GOD_IS_OFFLINE 1.0.0 — 2026-12-03
+
+First stable campaign release. GM confirmed overall acceptance pass; individual results were not recorded. No runtime changes from RC4. Includes compact numeric inputs and Dossier editor, repaired V14 scene backgrounds, campaign rules, private adventure importer and GM controls. Private campaign resources remain separately distributed. See GIO-RELEASE.md for installation, known limitations and rollback.
+
+# GOD_IS_OFFLINE 1.0.0-rc.4
+
+- Compact Dossier rich-text description editor with scrolling; no character data changes.
+
+# GOD_IS_OFFLINE 1.0.0-rc.3
+
+- Assign imported scene background images to V14 embedded Level documents.
+- Add GM repair control for existing imported scenes; preserves walls, tokens, lighting and pins. Select original scene bundle to restore backgrounds.
+
+# GOD_IS_OFFLINE 1.0.0-rc.2
+
+- Compact Session number and Crew reputation numeric fields in Campaign Manager.
+- No game data or rules changes.
+
+# GOD_IS_OFFLINE 1.0.0-rc.1
+
+- Campaign milestones, traits, implants, Corruption and Trauma.
+- Dedicated character tabs and private campaign manager, contracts, objectives and session archive.
+- Private scene and journal import, opt-in ambience and fictional broadcasts.
+- Rule and schema regression tests. Live acceptance pending.
+
+## Earlier campaign milestones
+
+0.2.0: tested traits. 0.3.0: conventional implants. 0.4.0–0.4.1: trauma and restricted implants. 0.5.0: sheet. 0.6.0: manager. 0.7.0: scenes. 0.8.0: immersion. 0.9.0: audit.
+
+## Inherited upstream changelog
+
 # 5.0.0
 
 - Foundry v14 compatibility.

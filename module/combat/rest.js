@@ -1,14 +1,21 @@
+import { hasTrait } from "../gio-traits.js";
 import { CY } from "../config.js";
 import { pluralize } from "../utils.js";
 
 
 export const rollRest = async (actor, restLength, starving) => {
+  if (actor.type === "character" && (actor.system.hitPoints.value <= 0 || !["none", undefined].includes(actor.system.traumaState))) {
+    return ui.notifications.warn("Resolve Critical Trauma before ordinary rest.");
+  }
+  if (!starving && restLength === "short" && actor.system.shortRestUsed) return ui.notifications.warn("Short rest already used. GM resets after an encounter.");
   if (starving) {
     await rollStarvation(actor);      
   } else if (restLength === "short") {
-    await rollHealHitPoints(actor, "d4");
+    await rollHealHitPoints(actor, "3");
+    if (actor.type === "character") await actor.update({"system.shortRestUsed":true});
   } else if (restLength === "long") {
-    await rollHealHitPoints(actor, "d6");
+    await rollHealHitPoints(actor, "5");
+    if (actor.type === "character") await actor.update({"system.shortRestUsed":false});
     if (actor.system.glitches.value === 0) {
       await rollGlitches(actor);
     }
@@ -56,7 +63,8 @@ const rollGlitches = async (actor) => {
     flavor: game.i18n.localize("CY.Glitches"),
     speaker: ChatMessage.getSpeaker({ actor }),
   })
-  await actor.update({ ["system.glitches"]: { max: roll.total, value: roll.total } });
+  const total=roll.total+(hasTrait(actor,"glitch-magnet")?1:0);
+  await actor.update({ ["system.glitches"]: { max: total, value: total } });
 };
 
 const resetFumbles = async (actor) => {

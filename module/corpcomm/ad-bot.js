@@ -7,7 +7,7 @@ let chatAdTimerId;
 let lastChatMessageTime;
 
 export function initializeAdBot() {
-  if (!game.user.isGM) {
+  if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) {
     // adbot only runs for gm
     return;
   }
@@ -27,6 +27,10 @@ export function terminateAdBot() {
 };
 
 export function nopeShowAd(originalFn) {
+  // Campaign actions must never be replaced by fictional advertising.
+  const result = originalFn();
+  return result;
+  /* Legacy interruption intentionally disabled.
   const percent = Math.random() * 100;
   if (showPopupAds() && percent < popupAdChance()) {
     showPopupAd();
@@ -36,6 +40,7 @@ export function nopeShowAd(originalFn) {
   } else {
     originalFn();
   }
+  */
 };
 
 function onCreateChatMessage(chatLog, message, chatData) {

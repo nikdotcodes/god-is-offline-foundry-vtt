@@ -1,3 +1,4 @@
+import { contextualDR } from "../gio-traits.js";
 import { showDice } from "../dice.js";
 import { d20Formula, showOutcomeRollCard } from "../utils.js";
 
@@ -18,7 +19,7 @@ export async function rollUseNano(actor, itemId) {
 
   const d20Result = useRoll.terms[0].results[0].result;
   const isFumble = d20Result <= actor.system.nanoFumbleOn;
-  const useDR = 12;
+  const useDR = contextualDR(actor,"nano",12);
 
   let useOutcome = null;
   let damageRoll;

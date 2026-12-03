@@ -1,3 +1,5 @@
+import { succeeds } from "../gio-rules.mjs";
+import { weaponDR } from "../gio-traits.js";
 import { CY } from "../config.js";
 import { addShowDicePromise, diceSound, showDice } from "../dice.js";
 import { d20Formula } from "../utils.js";
@@ -14,6 +16,7 @@ export async function rollAttack(
   actor, itemId, attackDR, targetArmor, 
   autofire, weakPoints, targetIsVehicle) {
   const item = actor.items.get(itemId);
+  attackDR = weaponDR(actor,item,attackDR);
   const itemRollData = item.getRollData();
 
   if (item.system.sound) {
@@ -59,8 +62,7 @@ export async function rollAttack(
   const isCrit = d20Result >= critTarget;
   // nat 1 is always a miss, nat 20 is always a hit, otherwise check vs DR
   const isHit =
-    attackRoll.total !== 1 &&
-    (attackRoll.total === 20 || attackRoll.total >= attackDR);
+    succeeds(d20Result,attackRoll.total,attackDR);
   let attackOutcome = null;
   let damageRoll = null;
   let targetArmorRoll = null;

@@ -48,7 +48,7 @@ export const registerSystemSettings = () => {
     scope: "world",
     config: true,
     type: Boolean,
-    default: true,
+    default: false,
     onChange: () => {
       location.reload();
     },
@@ -74,7 +74,7 @@ export const registerSystemSettings = () => {
     scope: "world",
     config: true,
     type: Boolean,
-    default: true,
+    default: false,
   });
 
   /** Chance to show a popup ad */
@@ -94,7 +94,7 @@ export const registerSystemSettings = () => {
     scope: "world",
     config: true,
     type: Boolean,
-    default: true,
+    default: false,
   });
 
   /** Whether to play sound effects */

@@ -1,3 +1,9 @@
+import { registerImmersion } from "./gio-immersion.js";
+import { registerTraumaControls } from "./gio-trauma-controls.js";
+import { registerGIOOperations } from "./gio-operations.js";
+import { registerGIODataModels } from "./data/gio-models.mjs";
+import { registerJournalImages } from "./gio-journal-layout.js";
+import { registerCampaignManager } from "./gio-manager.js";
 import { CYActor } from "./actor/actor.js";
 import { CY } from "./config.js";
 import { CYCharacterSheet } from "./actor/character-sheet.js";
@@ -27,7 +33,13 @@ Hooks.once("init", async () => {
   window.showChatAd = showChatAd;
   window.showPopupAd = showPopupAd;
   registerSystemSettings();
+  registerImmersion();
+  registerCampaignManager();
+  registerGIOOperations();
+  registerTraumaControls();
+  registerJournalImages();
   registerDocumentClasses();
+  registerGIODataModels();
   registerSheets();
   enrichTextEditors();
   registerHandlebarsHelpers();
@@ -37,7 +49,8 @@ Hooks.once("init", async () => {
 });
 
 Hooks.once("ready", async () => {
-  initializeAdBot();
+  // Only explicit GM transmissions are enabled in this campaign.
+  // Legacy random ad bot is intentionally not started.
 });
 
 const consoleBanner = () => {
