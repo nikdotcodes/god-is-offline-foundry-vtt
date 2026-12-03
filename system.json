@@ -1,8 +1,8 @@
 {
   "id": "cy-borg",
-  "title": "GOD_IS_OFFLINE (Release Candidate)",
+  "title": "GOD_IS_OFFLINE",
   "description": "Campaign rules fork of CY_BORG for Foundry VTT.",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0",
   "authors": [
     {
       "name": "mcglintlock"
@@ -161,7 +161,7 @@
   "compatibility": {
     "maximum": "14",
     "minimum": "14",
-    "verified": "13"
+    "verified": "14"
   },
   "url": "https://github.com/nikdotcodes/god-is-offline-foundry-vtt"
 }

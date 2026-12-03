@@ -1,7 +1,7 @@
-name: Build standalone GOD_IS_OFFLINE release candidate
+name: Build standalone GOD_IS_OFFLINE
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,6 @@ jobs:
       - name: Upload test installation
         uses: actions/upload-artifact@v4
         with:
-          name: god-is-offline-1.0.0-rc.4
+          name: god-is-offline-1.0.0
           path: dist/
           if-no-files-found: error

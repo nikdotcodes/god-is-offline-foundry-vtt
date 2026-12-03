@@ -53,7 +53,7 @@ try {
   next.url = "https://github.com/nikdotcodes/god-is-offline-foundry-vtt";
   delete next.manifest;
   delete next.download;
-  // Don't claim verified V14 until runtime testing succeeds.
+  // Manifest compatibility reflects the GM's reported V14 acceptance.
   await fs.writeFile(path.join(stage,"system.json"), JSON.stringify(next,null,2)+"\n");
   for (const pack of next.packs) {
     const packPath = path.resolve(stage,pack.path);

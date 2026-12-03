@@ -1,3 +1,7 @@
+# GOD_IS_OFFLINE 1.0.0 — 2026-12-03
+
+First stable campaign release. GM confirmed overall acceptance pass; individual results were not recorded. No runtime changes from RC4. Includes compact numeric inputs and Dossier editor, repaired V14 scene backgrounds, campaign rules, private adventure importer and GM controls. Private campaign resources remain separately distributed. See GIO-RELEASE.md for installation, known limitations and rollback.
+
 # GOD_IS_OFFLINE 1.0.0-rc.4
 
 - Compact Dossier rich-text description editor with scrolling; no character data changes.
